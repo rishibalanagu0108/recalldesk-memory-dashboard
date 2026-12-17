@@ -2,7 +2,13 @@
 
 Deploy the Next.js dashboard to Vercel and the FastAPI/MCP service to a Docker host. Use a dedicated demo database and synthetic memories. The dashboard uses separate reviewer credentials and forwards requests to the backend with a server-side token. MCP clients connect directly to the backend over HTTPS with that token.
 
-## Backend and storage
+## Backend and storage on Render
+
+Create a Blueprint from this repository's [render.yaml](render.yaml). It configures a Starter Docker web service in Singapore and a persistent PostgreSQL database with 1 GB of storage. PostgreSQL holds both the dashboard records and the pgvector index. The database uses Render's internal connection URL and has no public IP allowlist entries. Review the recurring charges in the Blueprint preview before applying it. [Render pricing](https://render.com/pricing) · [Blueprints](https://render.com/docs/infrastructure-as-code) · [PostgreSQL extensions](https://render.com/docs/postgresql-extensions)
+
+In the Blueprint form, enter the OpenAI key as `OPENAI_API_KEY`. Render generates `RECALLDESK_API_TOKEN` for the service. The API enables the vector extension at startup and listens on Render's assigned port. After deploy, use the API's Render HTTPS origin and the generated API token in the Vercel settings below.
+
+## Backend and storage on another Docker host
 
 1. Create a PostgreSQL database and a Qdrant service. Make both reachable over the host’s private network. For Qdrant, use image `qdrant/qdrant:v1.17.0`, persist `/qdrant/storage`, and keep port 6333 private.
 2. Deploy the Dockerfile from the repository’s `api` directory. The Docker service reads the platform’s `PORT` variable and defaults to 8765. Set the health check to `/healthz` and enable an HTTPS domain for the API.
@@ -17,8 +23,6 @@ Deploy the Next.js dashboard to Vercel and the FastAPI/MCP service to a Docker h
 | OPENAI_API_KEY | A key configured in the API host’s secret store |
 | RECALLDESK_REQUIRE_AUTH | 1 |
 | RECALLDESK_API_TOKEN | A random secret of at least 32 characters |
-
-On Railway, use `/api` for the service root. Use private service references for PostgreSQL and Qdrant, and create a Railway volume for Qdrant. [Dockerfiles](https://docs.railway.com/builds/dockerfiles) · [Volumes](https://docs.railway.com/volumes) · [Health checks](https://docs.railway.com/deployments/healthchecks)
 
 ## Dashboard on Vercel
 

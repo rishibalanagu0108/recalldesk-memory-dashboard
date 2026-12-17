@@ -17,6 +17,8 @@ if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 database_url = make_url(DATABASE_URL)
+if database_url.drivername == "postgresql":
+    database_url = database_url.set(drivername="postgresql+psycopg2")
 if database_url.get_backend_name() == "sqlite":
     engine = create_engine(database_url, connect_args={"check_same_thread": False})
 else:

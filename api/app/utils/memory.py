@@ -232,8 +232,16 @@ def get_default_memory_config():
         "host": "mem0_store",
     }
     
-    # Check for different vector store configurations based on environment variables
-    if os.environ.get('CHROMA_HOST') and os.environ.get('CHROMA_PORT'):
+    if os.getenv("RECALLDESK_VECTOR_STORE") == "pgvector":
+        database_url = os.environ["DATABASE_URL"]
+        if database_url.startswith("postgres://"):
+            database_url = database_url.replace("postgres://", "postgresql://", 1)
+        vector_store_provider = "pgvector"
+        vector_store_config = {
+            "collection_name": "recalldesk_vectors",
+            "connection_string": database_url,
+        }
+    elif os.environ.get('CHROMA_HOST') and os.environ.get('CHROMA_PORT'):
         vector_store_provider = "chroma"
         vector_store_config.update({
             "host": os.environ.get('CHROMA_HOST'),
@@ -325,7 +333,7 @@ def get_default_memory_config():
             "port": 6333,
         })
     
-    print(f"Auto-detected vector store: {vector_store_provider} with config: {vector_store_config}")
+    print(f"Configured vector store: {vector_store_provider}")
 
     # Detect LLM provider from environment variables
     llm_provider = os.environ.get('LLM_PROVIDER', 'openai').lower()

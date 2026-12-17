@@ -1,4 +1,5 @@
 import datetime
+import os
 from uuid import uuid4
 
 from app.config import DEFAULT_APP_ID, USER_ID
@@ -29,6 +30,12 @@ def health():
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
     return {"status": "ok"}
+
+if os.getenv("RECALLDESK_VECTOR_STORE") == "pgvector":
+    if engine.dialect.name != "postgresql":
+        raise RuntimeError("The pgvector store requires a PostgreSQL DATABASE_URL")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
 
 # Create all tables
 Base.metadata.create_all(bind=engine)
