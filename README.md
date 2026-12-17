@@ -2,7 +2,9 @@
 
 A dashboard and local MCP service for browsing and managing memories shared by connected assistants.
 
-The Next.js dashboard lives in ui and the FastAPI/MCP service lives in api. The archived API is intended for local use. Use synthetic memories in portfolio previews.
+The Next.js dashboard lives in ui and the FastAPI/MCP service lives in api. Use synthetic memories in portfolio previews.
+
+For the authenticated deployment with PostgreSQL and Qdrant, see [HOSTING.md](HOSTING.md).
 
 ## Run locally
 
@@ -13,4 +15,4 @@ The Next.js dashboard lives in ui and the FastAPI/MCP service lives in api. The 
 
 This portfolio adaptation imports the [archived OpenMemory dashboard and MCP service](https://github.com/mem0ai/openmemory/tree/2df78cc48e5f688a771fee5b39899325accc2450/openmemory-archive) from Mem0. The archived project’s [license](LICENSE) and [documentation](UPSTREAM.md) are preserved. This repository starts with a source import so its commit history records changes made here. The original contributor history is in the linked upstream repository.
 
-The adaptation updates the dashboard name in ui/app/layout.tsx and ui/components/Navbar.tsx, updates the package manifest and lockfile, and adds the localhost Compose configuration.
+The adaptation updates the dashboard branding and dependency pins, adds localhost Compose configuration, and adds authentication, a dashboard API proxy, and PostgreSQL support for hosted deployments.

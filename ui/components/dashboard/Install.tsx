@@ -48,6 +48,7 @@ export const Install = () => {
   const user = process.env.NEXT_PUBLIC_USER_ID || "user";
 
   const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8765";
+  const hostedMcp = process.env.NEXT_PUBLIC_MCP_ORIGIN;
 
   const handleCopy = async (tab: string, isMcp: boolean = false) => {
     const text = isMcp
@@ -78,6 +79,18 @@ export const Install = () => {
       // You might want to add a toast notification here to show the error
     }
   };
+
+  if (hostedMcp) {
+    return (
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Connect an MCP client</h2>
+        <code className="break-all">{hostedMcp}/mcp/openmemory/http/{user}</code>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Use Streamable HTTP and set an Authorization bearer header with your API token.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <div>
