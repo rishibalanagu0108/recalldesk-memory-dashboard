@@ -2,11 +2,11 @@
 
 Deploy the Next.js dashboard to Vercel and the FastAPI/MCP service to a Docker host. Use a dedicated demo database and synthetic memories. The dashboard uses separate reviewer credentials and forwards requests to the backend with a server-side token. MCP clients connect directly to the backend over HTTPS with that token.
 
-## Backend and storage on Render
+## Backend and storage on free plans
 
-Create a Blueprint from this repository's [render.yaml](render.yaml). It configures a Starter Docker web service in Singapore and a persistent PostgreSQL database with 1 GB of storage. PostgreSQL holds both the dashboard records and the pgvector index. The database uses Render's internal connection URL and has no public IP allowlist entries. Review the recurring charges in the Blueprint preview before applying it. [Render pricing](https://render.com/pricing) · [Blueprints](https://render.com/docs/infrastructure-as-code) · [PostgreSQL extensions](https://render.com/docs/postgresql-extensions)
-
-In the Blueprint form, enter the OpenAI key as `OPENAI_API_KEY`. Render generates `RECALLDESK_API_TOKEN` for the service. The API enables the vector extension at startup and listens on Render's assigned port. After deploy, use the API's Render HTTPS origin and the generated API token in the Vercel settings below.
+1. Create a dedicated Neon Free PostgreSQL project. Use its direct connection URL with TLS as the Render `DATABASE_URL`. PostgreSQL holds both the app records and the pgvector index. Neon retains storage when compute goes idle. [Neon Free plan](https://neon.com/pricing) · [pgvector on Neon](https://neon.com/docs/extensions/pgvector)
+2. Create a Render Blueprint from this repository's [render.yaml](render.yaml). It provisions a Free Docker web service in Singapore. In the Blueprint form, supply `DATABASE_URL` and `OPENAI_API_KEY`. Render generates `RECALLDESK_API_TOKEN`. Model and embedding API usage is billed by the provider independently of hosting. [Render Free limits](https://render.com/docs/free) · [Blueprints](https://render.com/docs/infrastructure-as-code)
+3. After deploy, use the API's Render HTTPS origin and generated API token in the Vercel settings below. If the backend has spun down, open its `/healthz` endpoint first and wait for it to wake before opening the dashboard or connecting an MCP client.
 
 ## Backend and storage on another Docker host
 
