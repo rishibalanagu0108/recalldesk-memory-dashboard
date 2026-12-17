@@ -241,6 +241,8 @@ def get_default_memory_config():
             "collection_name": "recalldesk_vectors",
             "connection_string": database_url,
         }
+        if os.getenv("EMBEDDER_PROVIDER", "").lower() == "gemini":
+            vector_store_config["embedding_model_dims"] = 768
     elif os.environ.get('CHROMA_HOST') and os.environ.get('CHROMA_PORT'):
         vector_store_provider = "chroma"
         vector_store_config.update({

@@ -1,3 +1,4 @@
+import os
 from typing import Any, Dict, Optional
 
 from app.database import get_db
@@ -48,6 +49,29 @@ class ConfigSchema(BaseModel):
 
 def get_default_configuration():
     """Get the default configuration with sensible defaults for LLM and embedder."""
+    if os.getenv("LLM_PROVIDER", "").lower() == "gemini" and os.getenv("EMBEDDER_PROVIDER", "").lower() == "gemini":
+        return {
+            "openmemory": {"custom_instructions": None},
+            "mem0": {
+                "llm": {
+                    "provider": "gemini",
+                    "config": {
+                        "model": os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
+                        "temperature": 0.1,
+                        "max_tokens": 2000,
+                        "api_key": "env:GOOGLE_API_KEY",
+                    },
+                },
+                "embedder": {
+                    "provider": "gemini",
+                    "config": {
+                        "model": os.getenv("EMBEDDER_MODEL", "gemini-embedding-2"),
+                        "api_key": "env:GOOGLE_API_KEY",
+                    },
+                },
+                "vector_store": None,
+            },
+        }
     return {
         "openmemory": {
             "custom_instructions": None

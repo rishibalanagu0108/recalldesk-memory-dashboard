@@ -19,5 +19,13 @@ services:
         value: portfolio-demo
       - key: RECALLDESK_API_TOKEN
         generateValue: true
-      - key: OPENAI_API_KEY
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: EMBEDDER_PROVIDER
+        value: gemini
+      - key: EMBEDDER_MODEL
+        value: gemini-embedding-2
+      - key: GOOGLE_API_KEY
         sync: false
