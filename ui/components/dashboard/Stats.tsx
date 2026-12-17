@@ -9,6 +9,7 @@ const Stats = () => {
     (state: RootState) => state.profile.totalMemories
   );
   const totalApps = useSelector((state: RootState) => state.profile.totalApps);
+  const creationVersion = useSelector((state: RootState) => state.memories.creationVersion);
   const apps = useSelector((state: RootState) => state.profile.apps).slice(
     0,
     4
@@ -17,7 +18,7 @@ const Stats = () => {
 
   useEffect(() => {
     fetchStats();
-  }, []);
+  }, [creationVersion]);
 
   return (
     <div className="bg-zinc-900 rounded-lg border border-zinc-800">

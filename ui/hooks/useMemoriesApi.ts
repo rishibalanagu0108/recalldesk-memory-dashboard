@@ -3,7 +3,7 @@ import axios from 'axios';
 import { Memory, Client, Category } from '@/components/types';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store/store';
-import { setAccessLogs, setMemoriesSuccess, setSelectedMemory, setRelatedMemories } from '@/store/memoriesSlice';
+import { memoryCreated, setAccessLogs, setMemoriesSuccess, setSelectedMemory, setRelatedMemories } from '@/store/memoriesSlice';
 
 // Define the new simplified memory type
 export interface SimpleMemory {
@@ -162,6 +162,8 @@ export const useMemoriesApi = (): UseMemoriesApiReturn => {
   }, [user_id, dispatch]);
 
   const createMemory = async (text: string): Promise<void> => {
+    setIsLoading(true);
+    setError(null);
     try {
       const memoryData = {
         user_id: user_id,
@@ -170,11 +172,13 @@ export const useMemoriesApi = (): UseMemoriesApiReturn => {
         app: "openmemory",
       }
       await axios.post<ApiMemoryItem>(`${URL}/api/v1/memories/`, memoryData);
+      dispatch(memoryCreated());
     } catch (err: any) {
       const errorMessage = err.message || 'Failed to create memory';
       setError(errorMessage);
-      setIsLoading(false);
       throw new Error(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 

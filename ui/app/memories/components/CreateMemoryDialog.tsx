@@ -19,18 +19,22 @@ import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 
 export function CreateMemoryDialog() {
-  const { createMemory, isLoading, fetchMemories } = useMemoriesApi();
+  const { createMemory, isLoading } = useMemoriesApi();
   const [open, setOpen] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   const handleCreateMemory = async (text: string) => {
+    const content = text.trim();
+    if (!content) {
+      toast.error("Enter a memory before saving");
+      return;
+    }
+
     try {
-      await createMemory(text);
+      await createMemory(content);
       toast.success("Memory created successfully");
       // close the dialog
       setOpen(false);
-      // refetch memories
-      await fetchMemories();
     } catch (error) {
       console.error(error);
       toast.error("Failed to create memory");
@@ -53,7 +57,7 @@ export function CreateMemoryDialog() {
         <DialogHeader>
           <DialogTitle>Create New Memory</DialogTitle>
           <DialogDescription>
-            Add a new memory to your OpenMemory instance
+            Add a new memory to RecallDesk
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">

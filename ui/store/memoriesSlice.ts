@@ -17,6 +17,7 @@ interface MemoriesState {
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
   selectedMemoryIds: string[];
+  creationVersion: number;
 }
 
 const initialState: MemoriesState = {
@@ -27,12 +28,16 @@ const initialState: MemoriesState = {
   status: 'idle',
   error: null,
   selectedMemoryIds: [],
+  creationVersion: 0,
 };
 
 const memoriesSlice = createSlice({
   name: 'memories',
   initialState,
   reducers: {
+    memoryCreated: (state) => {
+      state.creationVersion += 1;
+    },
     setSelectedMemory: (state, action: PayloadAction<SimpleMemory | null>) => {
       state.selectedMemory = action.payload;
     },
@@ -84,6 +89,7 @@ const memoriesSlice = createSlice({
 });
 
 export const { 
+  memoryCreated,
   setMemoriesLoading, 
   setMemoriesSuccess, 
   setMemoriesError,
@@ -97,4 +103,4 @@ export const {
   setRelatedMemories
 } = memoriesSlice.actions;
 
-export default memoriesSlice.reducer; 
+export default memoriesSlice.reducer;
