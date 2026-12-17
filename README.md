@@ -1,10 +1,10 @@
 # RecallDesk Memory Dashboard
 
-A dashboard and local MCP service for browsing and managing memories shared by connected assistants.
+A dashboard and MCP service for browsing and managing memories shared by connected assistants. RecallDesk lets reviewers add synthetic memories, browse them in the dashboard, and retrieve relevant memories through an authenticated MCP client.
 
 The Next.js dashboard lives in ui and the FastAPI/MCP service lives in api. Use synthetic memories in portfolio previews.
 
-For the authenticated deployment with PostgreSQL and Qdrant, see [HOSTING.md](HOSTING.md).
+The hosted setup uses Vercel for the dashboard, Render Free for the FastAPI/MCP service, Neon Free for PostgreSQL and pgvector, and Gemini Free Tier for memory processing. See [HOSTING.md](HOSTING.md) for configuration and verification.
 
 ## Run locally
 
