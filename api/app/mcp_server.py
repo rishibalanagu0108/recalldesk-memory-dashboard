@@ -168,7 +168,13 @@ async def search_memory(query: str) -> str:
 
             # Get accessible memory IDs based on ACL
             user_memories = db.query(Memory).filter(Memory.user_id == user.id).all()
-            accessible_memory_ids = [memory.id for memory in user_memories if check_memory_access_permissions(db, memory, app.id)]
+            allowed = {
+                str(memory.id)
+                for memory in user_memories
+                if check_memory_access_permissions(db, memory, app.id)
+            }
+            if not allowed:
+                return json.dumps({"results": []})
 
             filters = {
                 "user_id": uid
@@ -179,21 +185,19 @@ async def search_memory(query: str) -> str:
             hits = memory_client.vector_store.search(
                 query=query, 
                 vectors=embeddings, 
-                limit=10, 
+                top_k=10,
                 filters=filters,
             )
-
-            allowed = set(str(mid) for mid in accessible_memory_ids) if accessible_memory_ids else None
 
             results = []
             for h in hits:
                 # All vector db search functions return OutputData class
                 id, score, payload = h.id, h.score, h.payload
-                if allowed and (h.id is None or h.id not in allowed):
+                if id is None or str(id) not in allowed:
                     continue
                 
                 results.append({
-                    "id": id, 
+                    "id": str(id),
                     "memory": payload.get("data"), 
                     "hash": payload.get("hash"),
                     "created_at": payload.get("created_at"), 
@@ -245,7 +249,7 @@ async def list_memories() -> str:
             user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
 
             # Get all memories
-            memories = memory_client.get_all(user_id=uid)
+            memories = memory_client.get_all(filters={"user_id": uid})
             filtered_memories = []
 
             # Filter memories based on permissions

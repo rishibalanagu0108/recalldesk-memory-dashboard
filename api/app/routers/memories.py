@@ -143,14 +143,10 @@ async def list_memories(
         to_datetime = datetime.fromtimestamp(to_date, tz=UTC)
         query = query.filter(Memory.created_at <= to_datetime)
 
-    # Add joins for app and categories after filtering
-    query = query.outerjoin(App, Memory.app_id == App.id)
-    query = query.outerjoin(Memory.categories)
-
     # Apply category filter if provided
     if categories:
         category_list = [c.strip() for c in categories.split(",")]
-        query = query.filter(Category.name.in_(category_list))
+        query = query.filter(Memory.categories.any(Category.name.in_(category_list)))
 
     # Apply sorting if specified
     if sort_column:
@@ -162,7 +158,7 @@ async def list_memories(
     query = query.options(
         joinedload(Memory.app),
         joinedload(Memory.categories)
-    ).distinct(Memory.id)
+    )
 
     # Get paginated results with transformer
     return sqlalchemy_paginate(
@@ -569,14 +565,12 @@ async def filter_memories(
     if request.app_ids:
         query = query.filter(Memory.app_id.in_(request.app_ids))
 
-    # Add joins for app and categories
+    # Join the app for app-name sorting.
     query = query.outerjoin(App, Memory.app_id == App.id)
 
     # Apply category filter
     if request.category_ids:
-        query = query.join(Memory.categories).filter(Category.id.in_(request.category_ids))
-    else:
-        query = query.outerjoin(Memory.categories)
+        query = query.filter(Memory.categories.any(Category.id.in_(request.category_ids)))
 
     # Apply date filters
     if request.from_date:
@@ -611,10 +605,10 @@ async def filter_memories(
         # Default sorting
         query = query.order_by(Memory.created_at.desc())
 
-    # Add eager loading for categories and make the query distinct
+    # Add eager loading for categories.
     query = query.options(
         joinedload(Memory.categories)
-    ).distinct(Memory.id)
+    )
 
     # Use fastapi-pagination's paginate function
     return sqlalchemy_paginate(
@@ -658,7 +652,7 @@ async def get_related_memories(
         return Page.create([], total=0, params=params)
     
     # Build query for related memories
-    query = db.query(Memory).distinct(Memory.id).filter(
+    query = db.query(Memory).filter(
         Memory.user_id == user.id,
         Memory.id != memory_id,
         Memory.state != MemoryState.deleted
