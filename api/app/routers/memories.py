@@ -244,11 +244,8 @@ async def create_memory(
         if not memory_client:
             raise Exception("Memory client is not available")
     except Exception as client_error:
-        logging.warning(f"Memory client unavailable: {client_error}. Creating memory in database only.")
-        # Return a json response with the error
-        return {
-            "error": str(client_error)
-        }
+        logging.warning(f"Memory client unavailable: {client_error}.")
+        raise HTTPException(status_code=503, detail="Memory service unavailable") from client_error
 
     # Try to save to Qdrant via memory_client
     try:
@@ -316,10 +313,8 @@ async def create_memory(
                 return created_memories[0]
     except Exception as qdrant_error:
         logging.warning(f"Qdrant operation failed: {qdrant_error}.")
-        # Return a json response with the error
-        return {
-            "error": str(qdrant_error)
-        }
+        db.rollback()
+        raise HTTPException(status_code=502, detail="Failed to save memory") from qdrant_error
 
 
 
@@ -520,6 +515,20 @@ async def update_memory(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     memory = get_memory_or_404(db, memory_id)
+    try:
+        memory_client = get_memory_client()
+        if not memory_client:
+            raise RuntimeError("Memory client is not available")
+    except Exception as client_error:
+        logging.warning(f"Memory client unavailable: {client_error}")
+        raise HTTPException(status_code=503, detail="Memory service unavailable") from client_error
+
+    try:
+        memory_client.update(str(memory_id), text=request.memory_content)
+    except Exception as update_error:
+        logging.warning(f"Failed to update memory vector: {update_error}")
+        raise HTTPException(status_code=502, detail="Failed to update memory") from update_error
+
     memory.content = request.memory_content
     db.commit()
     db.refresh(memory)

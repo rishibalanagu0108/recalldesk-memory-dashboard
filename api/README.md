@@ -30,8 +30,7 @@ The API will be available at `http://localhost:8765`
 - View logs: `make logs`
 - Open shell in container: `make shell`
 - Run database migrations: `make migrate`
-- Run tests: `make test`
-- Run tests and clean up: `make test-clean`
+- Run backend tests from the repository root: `make test`
 - Stop containers: `make down`
 
 ## API Documentation

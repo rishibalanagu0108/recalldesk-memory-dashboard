@@ -10,5 +10,12 @@ node_modules/
 *.log
 api/.openmemory*
 **/.next
+ui/.next-e2e/
 .openmemory/
 ui/package-lock.json
+ui/playwright-report/
+ui/test-results/
+.pytest_cache/
+.coverage
+backend-test-results.xml
+backend-coverage.xml

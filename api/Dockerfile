@@ -4,8 +4,8 @@ LABEL org.opencontainers.image.name="mem0/openmemory-mcp"
 
 WORKDIR /usr/src/openmemory
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.lock .
+RUN pip install -r requirements.lock
 
 COPY config.json .
 COPY . .

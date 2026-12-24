@@ -384,13 +384,14 @@ class TestRouteRegistration:
     """Verify all expected routes are registered in the router."""
 
     def test_sse_route_is_registered(self, test_app):
-        routes = [r.path for r in test_app.routes if hasattr(r, "path")]
-        assert "/mcp/{client_name}/sse/{user_id}" in routes
+        routes = test_app.openapi()["paths"]
+        assert "get" in routes["/mcp/{client_name}/sse/{user_id}"]
 
     def test_sse_post_messages_route_is_registered(self, test_app):
-        routes = [r.path for r in test_app.routes if hasattr(r, "path")]
-        assert "/mcp/messages/" in routes or "/mcp/{client_name}/sse/{user_id}/messages/" in routes
+        routes = test_app.openapi()["paths"]
+        assert "post" in routes["/mcp/messages/"]
+        assert "post" in routes["/mcp/{client_name}/sse/{user_id}/messages/"]
 
     def test_streamable_http_route_is_registered(self, test_app):
-        routes = [r.path for r in test_app.routes if hasattr(r, "path")]
-        assert "/mcp/{client_name}/http/{user_id}" in routes
+        routes = test_app.openapi()["paths"]
+        assert {"post", "get", "delete"} <= routes["/mcp/{client_name}/http/{user_id}"].keys()

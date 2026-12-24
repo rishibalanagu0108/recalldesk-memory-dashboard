@@ -114,14 +114,15 @@ The checked-in workflow, deployment script and IAM policy target the existing Re
 
 ## Automated backend CI/CD
 
-The [Backend CI/CD workflow](.github/workflows/backend-ci.yml) runs when `api/**` or the workflow file changes on `main`. It can also be started manually from the GitHub Actions tab on `main`.
+The [Backend CI/CD workflow](.github/workflows/backend-ci.yml) runs backend and browser tests on pull requests and main-branch changes to `api/**`, `ui/**` or the workflow. It publishes and deploys only for backend or workflow changes on `main`, or manual runs on `main`. See [TESTING.md](TESTING.md) for coverage and local commands.
 
 ```mermaid
 flowchart TD
     Push[Push backend code to main] --> Checkout[Checkout repository]
-    Checkout --> OIDC[Assume GitHub Actions IAM role]
-    OIDC --> Build[Build ARM64 image]
-    Build --> ECR[Push immutable image tag to ECR]
+    Checkout --> Checks[Backend and browser test jobs]
+    Checks --> Build[Build and test ARM64 image]
+    Build --> OIDC[Assume GitHub Actions IAM role]
+    OIDC --> ECR[Push tested immutable image tag to ECR]
     ECR --> SSM[Trigger dedicated SSM deployment command]
     SSM --> Pull[EC2 authenticates and pulls image]
     Pull --> Replace[Replace backend container]
