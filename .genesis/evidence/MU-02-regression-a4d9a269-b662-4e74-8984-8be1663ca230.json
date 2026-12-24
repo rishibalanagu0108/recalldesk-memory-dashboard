@@ -1,0 +1,30 @@
+{
+  "task": "MU-02",
+  "gate": "regression",
+  "kind": "command",
+  "attempt": "a4d9a269-b662-4e74-8984-8be1663ca230",
+  "command": "cd api && python -m pytest -q",
+  "started_at": "2026-12-24T16:19:45.087Z",
+  "observed_at": "2026-12-24T16:20:09.044Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "........................................s                                [100%]\r\n============================== warnings summary ===============================\r\ntests/test_integration.py::test_backend_authentication[/api/v1/stats/?user_id=test-reviewer]\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\schemas.py:54: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    @validator('created_at', pre=True)\r\n\r\ntests/test_integration.py::test_backend_authentication[/api/v1/stats/?user_id=test-reviewer]\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_fresh_schema_enforces_identity_and_agent_key_constraints\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\alembic\\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.\r\n    util.warn_deprecated(\r\n\r\ntests/test_integration.py::test_config_save_and_reset\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\routers\\config.py:310: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    current_config[\"openmemory\"].update(openmemory_config.dict(exclude_none=True))\r\n\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_post_messages_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_streamable_http_route_is_registered\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\fastapi\\openapi\\utils.py:295: UserWarning: Duplicate Operation ID handle_streamable_http_mcp__client_name__http__user_id__post for function handle_streamable_http at C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\mcp_server.py\r\n    warnings.warn(message, stacklevel=1)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n40 passed, 1 skipped, 13 warnings in 18.52s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "c771cae5e553cfe8905ab2663d8d722abeaab549",
+    "dirty": true
+  },
+  "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+  "before_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+  "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "3b5a033b3daaf62e1bb3ad370ce86a65b47403cfbd320369df00656f08889db1"
+}

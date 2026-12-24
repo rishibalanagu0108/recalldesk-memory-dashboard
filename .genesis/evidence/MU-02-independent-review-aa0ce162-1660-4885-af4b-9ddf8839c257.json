@@ -1,0 +1,13 @@
+{
+  "task": "MU-02",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "aa0ce162-1660-4885-af4b-9ddf8839c257",
+  "human": "Rishik",
+  "reason": "User explicitly confirmed they reviewed and approved MU-02 and authorized MU-03 in chat after local and GitHub CI and Neon staging migration evidence.",
+  "observed_at": "2026-12-24T16:18:43.610Z",
+  "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+  "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+  "reviewed_proofs": "48648e8fc4b57fea7c9b2ddd25e74d791f89468f115471f7133f81c42461acde",
+  "hash": "95534f3bec6959182deb3a59a04e64d24ea7343477d2d185e3592302a52d0ae2"
+}

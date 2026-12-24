@@ -1,0 +1,13 @@
+{
+  "task": "MU-02",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "ff4df457-a265-4b7e-9962-1e922731938a",
+  "human": "Rishik",
+  "reason": "The user explicitly reviewed and approved the full MU-02 diff, including startup migration and CI changes, after local and GitHub tests and Neon migration rehearsal. Scope metadata corrected; executable gates rerun and passed without source changes.",
+  "observed_at": "2026-12-24T16:20:28.847Z",
+  "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+  "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+  "reviewed_proofs": "ea27ee25fb3773b0d29b563ccf346fd238075ffb2f7d33945ef2cce951a0e3ea",
+  "hash": "8f8f1a3c27afaf3b835a63c2e3b306ac8187babb195be8346cd848b15a41e500"
+}

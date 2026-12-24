@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-24T12:36:47.041Z",
-    "updated_at": "2026-12-24T16:16:03.594Z"
+    "updated_at": "2026-12-24T16:20:36.432Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "blocked",
-    "active_task": "MU-02",
-    "blocker": "Neon migration rehearsal and all GitHub task-branch CI jobs passed. Independent human review of the security-sensitive schema is pending.",
-    "next_action": "Review MU-02 changes and evidence, approve the Genesis independent-review gate, then begin MU-03 on codex/multi-user-auth. Do not merge to main before the complete feature is ready."
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
+    "blocker": null,
+    "next_action": "Review completed work and choose the next bounded outcome."
   },
   "commands": {
     "baseline": {
@@ -85,6 +85,16 @@
       "status": "accepted",
       "source": "User release strategy confirmation",
       "recorded_at": "2026-12-24T16:11:55.131Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-f1bef522",
+      "title": "MU-02 scope correction",
+      "text": "User authorized the production-safe startup migration and branch CI, then reviewed the combined diff and approved MU-02. Expand the task scope to include api/alembic/env.py, api/app/schema.py, api/main.py, .github/workflows/backend-ci.yml, MULTI_USER_PLAN.md and TESTING.md. The code and user-reviewed diff are otherwise unchanged; rerun all executable gates and renew the review receipt under the corrected task configuration.",
+      "status": "accepted",
+      "source": "Explicit MU-02 human review response",
+      "recorded_at": "2026-12-24T16:19:28.78Z",
       "paths": [],
       "tags": []
     }
@@ -150,7 +160,7 @@
       "text": "Created testing (br-wild-dew-bilymudc) from production (br-empty-bar-billahk4) in the recalldesk project. Initial schema diff was empty. Applied the generated Alembic SQL for legacy baseline stamp and multi_user_identity in one transaction on testing only. Verified revision multi_user_identity, 1 user, 1 app, 3 existing memories, 1 unlinked legacy user, 0 keys, and only expected additive schema differences. Production was checked read-only: 1 user, 1 app, 3 memories, no key table or revision table. This rehearses actual migration SQL on Neon PostgreSQL 18; the full startup code was independently exercised in GitHub CI PostgreSQL tests.",
       "source": "Neon testing br-wild-dew-bilymudc",
       "tags": [],
-      "recorded_at": "2026-12-24T16:15:54.470Z",
+      "recorded_at": "2026-12-24T16:15:54.47Z",
       "paths": []
     }
   ],
@@ -158,13 +168,19 @@
     {
       "id": "MU-02",
       "outcome": "Add the additive multi-user identity and agent API key storage schema, with a tested Alembic migration for existing and fresh databases.",
-      "state": "blocked",
+      "state": "done",
       "risk": "high",
       "owner": null,
       "scope": [
         "api/app/models.py",
         "api/alembic/versions",
-        "api/tests/test_multi_user_schema.py"
+        "api/tests/test_multi_user_schema.py",
+        "api/alembic/env.py",
+        "api/app/schema.py",
+        "api/main.py",
+        ".github/workflows/backend-ci.yml",
+        "MULTI_USER_PLAN.md",
+        "TESTING.md"
       ],
       "dependencies": [],
       "requirements": [],
@@ -179,11 +195,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/MU-02-schema-b624be5a-cdb1-496c-b673-7ccc147754ab.json",
-            "hash": "b8c6ec5d1fc1b5a31c6a987cbe3603a1ff8464d2a9e7d103d85b04c93ece0239",
-            "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
-            "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
-            "observed_at": "2026-12-24T13:16:01.617Z"
+            "path": ".genesis/evidence/MU-02-schema-a47ed077-155d-491f-94b4-08285e056443.json",
+            "hash": "3d08548d4ddf53d3611bec6371df2d532db366e2306d96bc22012f61543877c4",
+            "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+            "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+            "observed_at": "2026-12-24T16:19:41.673Z"
           }
         },
         {
@@ -193,11 +209,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/MU-02-regression-05032049-524d-495a-aefb-11867f3e4d81.json",
-            "hash": "047f6c321c4d242ed4ca2b89fb7071713b5ad85d63b3c01e81a954c36eb939ce",
-            "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
-            "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
-            "observed_at": "2026-12-24T13:16:33.848Z"
+            "path": ".genesis/evidence/MU-02-regression-a4d9a269-b662-4e74-8984-8be1663ca230.json",
+            "hash": "3b5a033b3daaf62e1bb3ad370ce86a65b47403cfbd320369df00656f08889db1",
+            "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+            "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+            "observed_at": "2026-12-24T16:20:09.044Z"
           }
         },
         {
@@ -205,8 +221,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/MU-02-independent-review-ff4df457-a265-4b7e-9962-1e922731938a.json",
+            "hash": "8f8f1a3c27afaf3b835a63c2e3b306ac8187babb195be8346cd848b15a41e500",
+            "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+            "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+            "observed_at": "2026-12-24T16:20:28.847Z"
+          }
         }
       ],
       "next_action": "Review MU-02 changes and evidence, approve the Genesis independent-review gate, then begin MU-03 on codex/multi-user-auth. Do not merge to main before the complete feature is ready.",
@@ -215,7 +237,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-24T12:38:20.881Z",
-      "updated_at": "2026-12-24T16:15:59.774Z",
+      "updated_at": "2026-12-24T16:20:33.441Z",
       "base_manifest": {
         ".github/workflows/backend-ci.yml": "02644b1684d3223bc1c035439c5de8466599fa0e2db90d6499d58e19723152eb",
         ".gitignore": "9343c033c5c95bdac7eba96748556a97ccde5dc524adcd3b1b3f94d467041825",
@@ -470,7 +492,7 @@
     },
     {
       "id": "b23547c5-fd04-43a3-b917-68fd6ba930d0",
-      "at": "2026-12-24T16:13:09.370Z",
+      "at": "2026-12-24T16:13:09.37Z",
       "action": "resume",
       "task": "MU-02",
       "human": null,
@@ -479,11 +501,38 @@
     },
     {
       "id": "14dfd0af-ea5d-4ce2-999b-2555a8870066",
-      "at": "2026-12-24T16:15:57.150Z",
+      "at": "2026-12-24T16:15:57.15Z",
       "action": "resume",
       "task": "MU-02",
       "human": null,
       "reason": null,
+      "revision": null
+    },
+    {
+      "id": "bcde3bcb-dc1d-44c0-a483-f91f703a3597",
+      "at": "2026-12-24T16:17:22.2Z",
+      "action": "resume",
+      "task": "MU-02",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "aa0ce162-1660-4885-af4b-9ddf8839c257",
+      "at": "2026-12-24T16:18:43.61Z",
+      "action": "approve",
+      "task": "MU-02",
+      "human": "Rishik",
+      "reason": "User explicitly confirmed they reviewed and approved MU-02 and authorized MU-03 in chat after local and GitHub CI and Neon staging migration evidence.",
+      "revision": null
+    },
+    {
+      "id": "ff4df457-a265-4b7e-9962-1e922731938a",
+      "at": "2026-12-24T16:20:28.847Z",
+      "action": "approve",
+      "task": "MU-02",
+      "human": "Rishik",
+      "reason": "The user explicitly reviewed and approved the full MU-02 diff, including startup migration and CI changes, after local and GitHub tests and Neon migration rehearsal. Scope metadata corrected; executable gates rerun and passed without source changes.",
       "revision": null
     }
   ],
@@ -534,7 +583,7 @@
       },
       "cost": null,
       "stop_reason": null,
-      "ended_at": "2026-12-24T12:59:50.330Z"
+      "ended_at": "2026-12-24T12:59:50.33Z"
     },
     {
       "id": "a02530b9-c84d-4a82-9393-c089c8ccec14",
@@ -582,7 +631,7 @@
       },
       "cost": null,
       "stop_reason": null,
-      "ended_at": "2026-12-24T13:05:19.970Z"
+      "ended_at": "2026-12-24T13:05:19.97Z"
     },
     {
       "id": "53364d92-90ff-4774-aa4f-d2f04801040d",
@@ -606,7 +655,7 @@
       },
       "cost": null,
       "stop_reason": null,
-      "ended_at": "2026-12-24T13:12:02.520Z"
+      "ended_at": "2026-12-24T13:12:02.52Z"
     },
     {
       "id": "e8adab5d-c539-4939-9bac-a21f3b89a49e",
@@ -703,6 +752,102 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-24T13:16:33.848Z"
+    },
+    {
+      "id": "1f90af3a-bf70-44f7-acd5-886d516ce024",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 25564,
+      "child_pid": 12404,
+      "started_at": "2026-12-24T16:17:24.845Z",
+      "status": "passed",
+      "before_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T16:17:34.542Z"
+    },
+    {
+      "id": "4bf2eb19-b069-4cfc-b43c-0aa0910ad041",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 25564,
+      "child_pid": 6708,
+      "started_at": "2026-12-24T16:17:36.983Z",
+      "status": "passed",
+      "before_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T16:17:59.16Z"
+    },
+    {
+      "id": "a47ed077-155d-491f-94b4-08285e056443",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 16680,
+      "child_pid": 37616,
+      "started_at": "2026-12-24T16:19:32.365Z",
+      "status": "passed",
+      "before_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+      "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T16:19:41.673Z"
+    },
+    {
+      "id": "a4d9a269-b662-4e74-8984-8be1663ca230",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 16680,
+      "child_pid": 19752,
+      "started_at": "2026-12-24T16:19:45.087Z",
+      "status": "passed",
+      "before_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e",
+      "config_hash": "171dc3b7134b271c2efc194fedaa20f8f4450ad5f2f0de5b32e15f8388309346",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T16:20:09.044Z"
     }
   ],
   "authorizations": [],
@@ -770,14 +915,14 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-24T16:16:03.010Z",
+    "at": "2026-12-24T16:20:36.128Z",
     "revision": {
-      "commit": "1f284d01460af2a2682a98db1197ee27bcf0ba24",
+      "commit": "c771cae5e553cfe8905ab2663d8d722abeaab549",
       "dirty": true,
       "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e"
     },
-    "active_task": "MU-02",
-    "next_action": "Review MU-02 changes and evidence, approve the Genesis independent-review gate, then begin MU-03 on codex/multi-user-auth. Do not merge to main before the complete feature is ready."
+    "active_task": null,
+    "next_action": "Review completed work and choose the next bounded outcome."
   },
   "legacy": null
 }
