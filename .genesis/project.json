@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-24T12:36:47.041Z",
-    "updated_at": "2026-12-24T17:11:37.531Z"
+    "updated_at": "2026-12-24T17:14:58.097Z"
   },
   "policy": {
     "ponytail": "full",
@@ -26,8 +26,8 @@
     "phase": "build",
     "status": "blocked",
     "active_task": "MU-05",
-    "blocker": "Integration branch CI and independent human review pending.",
-    "next_action": "Verify MU-05 integration CI, review the agent key and MCP credential boundaries, record human approval, then start MU-06 dashboard and authentication screens."
+    "blocker": "Independent human review pending for the agent API key and MCP authorization changes. All executable gates and integration CI passed.",
+    "next_action": "Review commit 0c806fb and its CI proof, record human approval, complete MU-05 and start MU-06 dashboard and authentication screens."
   },
   "commands": {
     "baseline": {
@@ -206,6 +206,15 @@
       "source": "Genesis gate receipts and Firebase Playwright run",
       "tags": [],
       "recorded_at": "2026-12-24T17:11:27.937Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-91a41ed1",
+      "title": "MU-05 integration CI passed",
+      "text": "GitHub Actions run 51631887172 on 0c806fbf5eba47a4bdf53626f0d9d698626376a8 completed successfully. SQLite, PostgreSQL/pgvector, reviewer browser and Firebase browser checks passed; build-and-push skipped. Independent human review remains required.",
+      "source": "https://github.com/rishibalanagu0108/recalldesk-memory-dashboard/actions/runs/51631887172",
+      "tags": [],
+      "recorded_at": "2026-12-24T17:14:43.889Z",
       "paths": []
     }
   ],
@@ -1178,13 +1187,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Verify MU-05 integration CI, review the agent key and MCP credential boundaries, record human approval, then start MU-06 dashboard and authentication screens.",
-      "blocker": "Integration branch CI and independent human review pending.",
+      "next_action": "Review commit 0c806fb and its CI proof, record human approval, complete MU-05 and start MU-06 dashboard and authentication screens.",
+      "blocker": "Independent human review pending for the agent API key and MCP authorization changes. All executable gates and integration CI passed.",
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-24T17:02:54.586Z",
-      "updated_at": "2026-12-24T17:11:32.775Z",
+      "updated_at": "2026-12-24T17:14:53.451Z",
       "base_manifest": {
         ".github/workflows/backend-ci.yml": "4e6b2a8f17357c9bf070250059f70aff813fe3e84a006623a170dcfb152022d6",
         ".gitignore": "9343c033c5c95bdac7eba96748556a97ccde5dc524adcd3b1b3f94d467041825",
@@ -1541,6 +1550,15 @@
       "task": "MU-04",
       "human": "Rishik",
       "reason": "User explicitly marked MU-04 done and requested MU-05.",
+      "revision": null
+    },
+    {
+      "id": "2aadb103-4e2a-438d-94ce-7870d893b8c0",
+      "at": "2026-12-24T17:14:48.891Z",
+      "action": "resume",
+      "task": "MU-05",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -2115,14 +2133,14 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-24T17:11:37.191Z",
+    "at": "2026-12-24T17:14:57.760Z",
     "revision": {
-      "commit": "e08ee81121e05788c4c2ae32c48e58e776b681fa",
+      "commit": "0c806fbf5eba47a4bdf53626f0d9d698626376a8",
       "dirty": true,
       "source_hash": "47c658f0f89204e4871b3e360d7e0ed27619981fdfdcba7725c7813536faa239"
     },
     "active_task": "MU-05",
-    "next_action": "Verify MU-05 integration CI, review the agent key and MCP credential boundaries, record human approval, then start MU-06 dashboard and authentication screens."
+    "next_action": "Review commit 0c806fb and its CI proof, record human approval, complete MU-05 and start MU-06 dashboard and authentication screens."
   },
   "legacy": null
 }

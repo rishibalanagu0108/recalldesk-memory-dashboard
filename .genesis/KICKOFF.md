@@ -5,8 +5,8 @@
 - objective: Define the project objective.
 - phase/status: build/blocked
 - active task: MU-05 — Issue, list, rotate and revoke scoped agent keys, bind MCP requests to the verified key owner and app, enforce scopes and tenant ownership, and keep legacy MCP routes restricted to reviewer mode.
-- blocker: Integration branch CI and independent human review pending.
-- next action: Verify MU-05 integration CI, review the agent key and MCP credential boundaries, record human approval, then start MU-06 dashboard and authentication screens.
+- blocker: Independent human review pending for the agent API key and MCP authorization changes. All executable gates and integration CI passed.
+- next action: Review commit 0c806fb and its CI proof, record human approval, complete MU-05 and start MU-06 dashboard and authentication screens.
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
 - gates: agent-keys:pass, regression:pass, independent-review:pending
 - recent failures: none
@@ -19,9 +19,9 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: fd8ff5651beea1563af3ce82655689e9e9aace0545147704528d65982144674b. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 69e923e31b0f69e8d73dd571fdde739f98dbca88a5cef065f6f16bd15f9aa612. Use --since only after receiving that full packet; kickoff is not the packet.
 - KNOWLEDGE-3a422ba5: MU-05 local agent key verification
-- KNOWLEDGE-6a1b2e0e: MU-03 integration branch CI verified
+- KNOWLEDGE-91a41ed1: MU-05 integration CI passed
 - KNOWLEDGE-51ab63e0: MU-04 integration CI passed
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
