@@ -1,11 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { dashboardAuthFailure, hostedDashboard } from "@/lib/dashboard-auth";
+import { dashboardAuthFailure, firebaseDashboard, hostedDashboard } from "@/lib/dashboard-auth";
 
 export async function middleware(request: NextRequest) {
-  const denied = await dashboardAuthFailure(request);
-  if (denied) return denied;
+  const path = request.nextUrl.pathname;
+  const firebase = firebaseDashboard();
+  const publicFirebasePath = firebase && (
+    path.startsWith("/backend/api/v1/") ||
+    ["/sign-in", "/sign-up", "/reset-password", "/verify-email"].includes(path)
+  );
+  if (!publicFirebasePath) {
+    const denied = await dashboardAuthFailure(request);
+    if (denied) return denied;
+  }
   const response = NextResponse.next();
-  if (hostedDashboard()) response.headers.set("Cache-Control", "private, no-store");
+  if (hostedDashboard() || firebase) response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 

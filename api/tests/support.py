@@ -1,5 +1,6 @@
-"""Deterministic stand-ins at the external AI/vector-service boundary."""
+"""Deterministic stand-ins at external service boundaries."""
 
+import time
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -53,3 +54,59 @@ def install_memory_service(patch):
     for module in (memories, backup, mcp_server):
         patch(module, "get_memory_client", lambda: service)
     return service
+
+
+def install_firebase_service(patch):
+    from firebase_admin import auth, exceptions
+    from app import authentication
+
+    project_id = "recalldesk-test"
+    revoked = set()
+    sessions = {}
+
+    def verify_id_token(token, *, app, check_revoked):
+        assert app.project_id == project_id and check_revoked
+        if token == "expired":
+            raise auth.ExpiredIdTokenError("expired", None)
+        if token == "revoked":
+            raise auth.RevokedIdTokenError("revoked")
+        if token == "unavailable":
+            raise exceptions.UnavailableError("unavailable")
+        if token not in {"alice", "bob", "unverified", "old", "wrong-project"}:
+            raise auth.InvalidIdTokenError("invalid")
+        return {
+            "iss": f"https://securetoken.google.com/{project_id}",
+            "aud": "other-project" if token == "wrong-project" else project_id,
+            "sub": f"uid-{token}",
+            "email": f"{token}@example.test",
+            "email_verified": token != "unverified",
+            "auth_time": time.time() - (600 if token == "old" else 1),
+        }
+
+    def create_session_cookie(token, *, expires_in, app):
+        claims = verify_id_token(token, app=app, check_revoked=True)
+        claims["iss"] = f"https://session.firebase.google.com/{project_id}"
+        cookie = f"synthetic-session-{uuid4()}"
+        sessions[cookie] = claims
+        return cookie
+
+    def verify_session_cookie(cookie, *, app, check_revoked):
+        assert app.project_id == project_id and check_revoked
+        if cookie == "expired":
+            raise auth.ExpiredSessionCookieError("expired", None)
+        if cookie not in sessions:
+            raise auth.InvalidSessionCookieError("invalid")
+        claims = sessions[cookie]
+        if claims["sub"] in revoked:
+            raise auth.RevokedSessionCookieError("revoked")
+        return claims
+
+    def revoke_refresh_tokens(uid, *, app):
+        assert app.project_id == project_id
+        revoked.add(uid)
+
+    patch(authentication, "initialize_firebase", lambda configured: SimpleNamespace(project_id=configured))
+    patch(auth, "verify_id_token", verify_id_token)
+    patch(auth, "create_session_cookie", create_session_cookie)
+    patch(auth, "verify_session_cookie", verify_session_cookie)
+    patch(auth, "revoke_refresh_tokens", revoke_refresh_tokens)

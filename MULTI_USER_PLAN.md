@@ -123,6 +123,10 @@ Each package receives its specific file scope, executable proof and review gate 
 
 The identity columns and API key table are additive, and the migration preserves existing users without linking them to a new identity provider. It supports installation from a fresh Alembic history and upgrades from the checked-in legacy revision. Read-only production inspection confirmed an unversioned legacy database with matching tables and columns. The backend now validates the legacy schema, stamps the verified baseline, and runs Alembic before serving requests. PostgreSQL uses a transaction-scoped advisory lock to serialize migrations. The old private-reviewer backend remains compatible with the additive schema if the deployment rolls back. GitHub Actions passed the SQLite, PostgreSQL/pgvector and browser checks for MU-02 at `b173ab5`; deployment was skipped. The next verification stage rehearses the migration against an isolated Neon `testing` branch before continuing on the integration branch.
 
+### MU-03 identity handoff
+
+`RECALLDESK_AUTH_MODE=reviewer` remains the default private demo mode. The new `firebase` mode requires a Firebase project ID, server-only Admin credentials and an exact dashboard origin. It accepts recently authenticated, email-verified Firebase ID tokens at the session exchange endpoint, issues a Secure HttpOnly session cookie, verifies revocation, and provisions an account by its verified issuer and subject. It refuses to link a legacy account based on matching email. Until MU-04 adds ownership authorization, Firebase mode permits only health, session exchange, profile and logout routes. The Firebase-mode dashboard proxy forwards only the intended session cookie or exchange token. Actual login, registration and password recovery screens are part of MU-06.
+
 ## 7. Release acceptance criteria
 
 | ID | Observable outcome |

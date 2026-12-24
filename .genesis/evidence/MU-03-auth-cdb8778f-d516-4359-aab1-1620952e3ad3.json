@@ -1,0 +1,30 @@
+{
+  "task": "MU-03",
+  "gate": "auth",
+  "kind": "command",
+  "attempt": "cdb8778f-d516-4359-aab1-1620952e3ad3",
+  "command": "cd api && python -m pytest -q tests/test_firebase_auth.py",
+  "started_at": "2026-12-24T16:27:15.049Z",
+  "observed_at": "2026-12-24T16:27:26.897Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "...........                                                              [100%]\r\n11 passed in 8.31s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "9a7d0934d485ea10c94ef303678195a19078bd01",
+    "dirty": true
+  },
+  "source_hash": "dfea1d4046641c24613dd6a6e934970d380659debd56eef4950e39ac49dd66d7",
+  "before_hash": "dfea1d4046641c24613dd6a6e934970d380659debd56eef4950e39ac49dd66d7",
+  "config_hash": "4d7d69b4c9e5f43a92ba93dfcbf940601df8d4fb520eec44c1a35f53cc814dee",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "ca2e2250af75de64ebb4a38a34b6865ff5ab13907e716ccbe1b396a159e39a9a"
+}

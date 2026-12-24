@@ -3,9 +3,11 @@ import path from "node:path";
 
 const baseURL = "http://127.0.0.1:13000";
 const credentials = { username: "test-reviewer", password: "test-password" };
+const firebaseMode = process.env.RECALLDESK_E2E_AUTH_MODE === "firebase";
 const frontendEnv = {
   RECALLDESK_E2E: "1",
   RECALLDESK_HOSTED: "1",
+  RECALLDESK_AUTH_MODE: firebaseMode ? "firebase" : "reviewer",
   RECALLDESK_DASHBOARD_CREDENTIALS: `${credentials.username}:${credentials.password}`,
   RECALLDESK_BACKEND_ORIGIN: "http://127.0.0.1:18765",
   RECALLDESK_API_TOKEN: "test-token-only-for-local-tests-123456",
@@ -17,6 +19,7 @@ const frontendEnv = {
 
 export default defineConfig({
   testDir: "./e2e",
+  testMatch: firebaseMode ? "**/firebase-auth.spec.ts" : "**/dashboard.spec.ts",
   workers: 1,
   retries: 0,
   forbidOnly: !!process.env.CI,
@@ -24,7 +27,7 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL,
-    httpCredentials: credentials,
+    httpCredentials: firebaseMode ? undefined : credentials,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -32,6 +35,7 @@ export default defineConfig({
     {
       command: `"${process.env.RECALLDESK_TEST_PYTHON || "python"}" -m tests.e2e_server`,
       cwd: path.resolve(__dirname, "../api"),
+      env: { RECALLDESK_E2E_AUTH_MODE: firebaseMode ? "firebase" : "reviewer" },
       url: "http://127.0.0.1:18765/healthz",
       timeout: 120_000,
       reuseExistingServer: false,

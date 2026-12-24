@@ -1,16 +1,19 @@
-import { dashboardAuthFailure } from "@/lib/dashboard-auth";
+import { dashboardAuthFailure, firebaseDashboard, firebaseSessionCookie, firebaseSessionCookieName } from "@/lib/dashboard-auth";
 
 export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ path: string[] }> };
 
 async function forward(request: Request, context: RouteContext) {
-  const denied = await dashboardAuthFailure(request);
-  if (denied) return denied;
+  const firebase = firebaseDashboard();
+  if (!firebase) {
+    const denied = await dashboardAuthFailure(request);
+    if (denied) return denied;
+  }
 
   const backend = process.env.RECALLDESK_BACKEND_ORIGIN;
   const token = process.env.RECALLDESK_API_TOKEN;
-  if (!backend || !token) {
+  if (!backend || (!firebase && !token)) {
     return new Response("Memory service is not configured.", { status: 503 });
   }
 
@@ -27,10 +30,33 @@ async function forward(request: Request, context: RouteContext) {
   if (!path.every((segment) => /^[a-z0-9_-]+$/i.test(segment))) {
     return new Response("Unknown API route.", { status: 404 });
   }
+  const route = path.join("/");
+  const sessionExchange = firebase && route === "auth/session" && request.method === "POST";
+  const logout = firebase && route === "auth/logout" && request.method === "POST";
+  const profile = firebase && route === "me" && request.method === "GET";
+  const sessionMutation = sessionExchange || logout;
+  if (firebase && !sessionMutation && !profile) {
+    return new Response("Resource access is unavailable in Firebase identity mode.", { status: 403 });
+  }
+
   const target = new URL(backend);
-  target.pathname = `/api/v1/${path.join("/")}`;
+  target.pathname = `/api/v1/${route}`;
   target.search = local.search;
-  const headers = new Headers({ Authorization: `Bearer ${token}` });
+  const headers = new Headers();
+  if (!firebase) {
+    headers.set("Authorization", `Bearer ${token}`);
+  } else if (sessionExchange) {
+    const authorization = request.headers.get("authorization") ?? "";
+    if (!/^bearer [^\s]+$/i.test(authorization)) {
+      return new Response("Firebase ID token required.", { status: 401 });
+    }
+    headers.set("Authorization", authorization);
+  } else {
+    const cookie = firebaseSessionCookie(request);
+    if (!cookie && profile) return new Response("Authentication required.", { status: 401 });
+    if (cookie) headers.set("Cookie", cookie);
+  }
+  if (sessionMutation && origin) headers.set("Origin", origin);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
 
@@ -58,19 +84,24 @@ async function forward(request: Request, context: RouteContext) {
         return new Response("Unexpected memory service redirect.", { status: 502 });
       }
       target.pathname = redirected.pathname;
-      return relay(await fetch(target, options));
+      return relay(await fetch(target, options), sessionMutation);
     }
-    return relay(upstream);
+    return relay(upstream, sessionMutation);
   } catch {
     return new Response("Memory service unavailable.", { status: 502 });
   }
 }
 
-function relay(upstream: Response) {
+function relay(upstream: Response, relaySession: boolean) {
   const headers = new Headers({ "Cache-Control": "no-store" });
   for (const name of ["content-type", "content-disposition"]) {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
+  }
+  if (relaySession) {
+    for (const cookie of upstream.headers.getSetCookie()) {
+      if (cookie.startsWith(`${firebaseSessionCookieName}=`)) headers.append("Set-Cookie", cookie);
+    }
   }
   return new Response(upstream.body, { status: upstream.status, headers });
 }

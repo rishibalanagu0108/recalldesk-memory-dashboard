@@ -16,9 +16,10 @@ from sqlalchemy import text
 
 app = FastAPI(title="RecallDesk Memory API")
 
+auth_mode = os.getenv("RECALLDESK_AUTH_MODE", "reviewer")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[os.getenv("RECALLDESK_DASHBOARD_ORIGIN", "").rstrip("/")] if auth_mode == "firebase" else ["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -89,9 +90,10 @@ def create_default_app():
     finally:
         db.close()
 
-# Create default user on startup
-create_default_user()
-create_default_app()
+# The legacy demo account is only created in private reviewer mode.
+if auth_mode == "reviewer":
+    create_default_user()
+    create_default_app()
 
 # Setup MCP server
 setup_mcp_server(app)

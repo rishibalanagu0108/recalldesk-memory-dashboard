@@ -93,6 +93,11 @@ jobs:
       - name: Run browser tests
         working-directory: ui
         run: pnpm test:e2e
+      - name: Run Firebase session proxy tests
+        working-directory: ui
+        env:
+          RECALLDESK_E2E_AUTH_MODE: firebase
+        run: pnpm test:e2e
       - name: Upload browser diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

@@ -31,6 +31,7 @@ flowchart TD
 | Dashboard sign-in | Anonymous and wrong credentials rejected, valid credentials reach backend | `ui/e2e/dashboard.spec.ts` |
 | Backend bearer token | Missing, wrong and wrong-scheme tokens rejected, public health remains available | `api/tests/test_integration.py` |
 | Dashboard proxy | Authenticated request forwarded, cross-origin mutation denied | Browser |
+| Firebase identity | Verified session exchange, email verification, revocation, idempotent profiles, legacy account protection and closed tenant routes | `api/tests/test_firebase_auth.py`, `ui/e2e/firebase-auth.spec.ts` |
 | Dashboard creation and edit | Save and edit in browser, visible entry and updated stats, persisted on reload | Browser |
 | Memory data | Create, detail, update visible through MCP, delete, persisted status history and vector removal | Integration |
 | Search and filters | Case-insensitive search, sorting, pagination, categories, user-scoped results and archived memories | Integration and browser |
@@ -105,7 +106,7 @@ Remove-Item Env:RECALLDESK_TEST_DATABASE_URL
 docker stop recalldesk-test-postgres
 ```
 
-Run the browser suite using its own loopback servers on ports 13000 and 18765.
+Run the browser suite using its own loopback servers on ports 13000 and 18765. The default suite tests private reviewer mode. To exercise Firebase mode with a deterministic external identity stand-in, set `RECALLDESK_E2E_AUTH_MODE=firebase` before running the same command. CI runs both modes.
 
 ```powershell
 $env:RECALLDESK_TEST_PYTHON = (Resolve-Path .venv/Scripts/python.exe).Path
