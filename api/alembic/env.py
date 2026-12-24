@@ -5,6 +5,7 @@ from logging.config import fileConfig
 from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
+from sqlalchemy.engine import make_url
 
 # Add the parent directory to the Python path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -28,6 +29,16 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 target_metadata = Base.metadata
 
+
+def migration_database_url():
+    url = os.getenv("DATABASE_URL", "sqlite:///./openmemory.db")
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    database_url = make_url(url)
+    if database_url.drivername == "postgresql":
+        database_url = database_url.set(drivername="postgresql+psycopg2")
+    return database_url.render_as_string(hide_password=False)
+
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
@@ -46,7 +57,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = os.getenv("DATABASE_URL", "sqlite:///./openmemory.db")
+    url = migration_database_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -66,7 +77,7 @@ def run_migrations_online() -> None:
 
     """
     configuration = config.get_section(config.config_ini_section)
-    configuration["sqlalchemy.url"] = os.getenv("DATABASE_URL", "sqlite:///./openmemory.db")
+    configuration["sqlalchemy.url"] = migration_database_url()
     connectable = engine_from_config(
         configuration,
         prefix="sqlalchemy.",

@@ -38,6 +38,8 @@ class User(Base):
     __tablename__ = "users"
     id = Column(UUID, primary_key=True, default=lambda: uuid.uuid4())
     user_id = Column(String, nullable=False, unique=True, index=True)
+    auth_issuer = Column(String(255), nullable=True)
+    auth_subject = Column(String(255), nullable=True)
     name = Column(String, nullable=True, index=True)
     email = Column(String, unique=True, nullable=True, index=True)
     metadata_ = Column('metadata', JSON, default=dict)
@@ -48,6 +50,15 @@ class User(Base):
 
     apps = relationship("App", back_populates="owner")
     memories = relationship("Memory", back_populates="user")
+
+    __table_args__ = (
+        sa.UniqueConstraint("auth_issuer", "auth_subject", name="uq_users_auth_identity"),
+        sa.CheckConstraint(
+            "(auth_issuer IS NULL AND auth_subject IS NULL) OR "
+            "(auth_issuer IS NOT NULL AND auth_subject IS NOT NULL)",
+            name="ck_users_auth_identity_pair",
+        ),
+    )
 
 
 class App(Base):
@@ -68,6 +79,27 @@ class App(Base):
 
     __table_args__ = (
         sa.UniqueConstraint('owner_id', 'name', name='idx_app_owner_name'),
+    )
+
+
+class ApiKey(Base):
+    __tablename__ = "api_keys"
+
+    id = Column(UUID, primary_key=True, default=uuid.uuid4)
+    app_id = Column(UUID, ForeignKey("apps.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(128), nullable=False)
+    secret_digest = Column(String(64), nullable=False, unique=True)
+    can_read = Column(Boolean, nullable=False, default=True, server_default=sa.true())
+    can_write = Column(Boolean, nullable=False, default=False, server_default=sa.false())
+    can_delete = Column(Boolean, nullable=False, default=False, server_default=sa.false())
+    can_delete_all = Column(Boolean, nullable=False, default=False, server_default=sa.false())
+    created_at = Column(DateTime(timezone=True), nullable=False, default=get_current_utc_time, server_default=sa.func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    last_used_at = Column(DateTime(timezone=True), nullable=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        sa.CheckConstraint("length(secret_digest) = 64", name="ck_api_keys_digest_length"),
     )
 
 

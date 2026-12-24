@@ -1,0 +1,30 @@
+{
+  "task": "MU-02",
+  "gate": "schema",
+  "kind": "command",
+  "attempt": "334b1eb9-ae8e-40ca-b76e-044e7c827354",
+  "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+  "started_at": "2026-12-24T12:59:16.804Z",
+  "observed_at": "2026-12-24T12:59:23.467Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "..                                                                       [100%]\r\n============================== warnings summary ===============================\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_fresh_schema_enforces_identity_and_agent_key_constraints\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\alembic\\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.\r\n    util.warn_deprecated(\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n2 passed, 3 warnings in 3.90s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "a0d56912b2ba7ea4277ce69c52c1c10cc11d1cef",
+    "dirty": true
+  },
+  "source_hash": "0a0800eef3dd26b90e1c0e58b82515f6dfb7644b80ff228d3a1ebc6e189fa7b1",
+  "before_hash": "0a0800eef3dd26b90e1c0e58b82515f6dfb7644b80ff228d3a1ebc6e189fa7b1",
+  "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "0e143794b430801932973d21542570973bdd8e043bfe65bc717ca09f50916350"
+}
