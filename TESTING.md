@@ -31,7 +31,8 @@ flowchart TD
 | Dashboard sign-in | Anonymous and wrong credentials rejected, valid credentials reach backend | `ui/e2e/dashboard.spec.ts` |
 | Backend bearer token | Missing, wrong and wrong-scheme tokens rejected, public health remains available | `api/tests/test_integration.py` |
 | Dashboard proxy | Authenticated request forwarded, cross-origin mutation denied | Browser |
-| Firebase identity | Verified session exchange, email verification, revocation, idempotent profiles, legacy account protection and closed tenant routes | `api/tests/test_firebase_auth.py`, `ui/e2e/firebase-auth.spec.ts` |
+| Firebase identity | Verified session exchange, email verification, revocation, idempotent profiles, legacy account protection and closed legacy and provider-management routes | `api/tests/test_firebase_auth.py`, `ui/e2e/firebase-auth.spec.ts` |
+| Tenant isolation | Two verified accounts, spoofed user IDs, foreign memory and app IDs, bulk actions, vector payload ownership, personal settings and backup tampering | `api/tests/test_tenant_isolation.py` |
 | Dashboard creation and edit | Save and edit in browser, visible entry and updated stats, persisted on reload | Browser |
 | Memory data | Create, detail, update visible through MCP, delete, persisted status history and vector removal | Integration |
 | Search and filters | Case-insensitive search, sorting, pagination, categories, user-scoped results and archived memories | Integration and browser |

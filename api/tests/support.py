@@ -11,7 +11,7 @@ class MemoryService:
         self.embedding_model = self
         self.vector_store = self
 
-    def add(self, text, *, user_id, metadata, infer=True):
+    def add(self, text, *, user_id, metadata, infer=True, prompt=None):
         record = {"id": str(uuid4()), "memory": text, "event": "ADD"}
         self.records[record["id"]] = (user_id, record)
         return {"results": [record]}
@@ -28,7 +28,8 @@ class MemoryService:
         self.records[memory_id] = (owner, {**record, "memory": text})
 
     def get(self, memory_id):
-        return self.records.get(memory_id)
+        record = self.records.get(memory_id)
+        return {**record[1], "user_id": record[0]} if record else None
 
     def insert(self, *, vectors, payloads, ids):
         for vector, payload, memory_id in zip(vectors, payloads, ids, strict=True):

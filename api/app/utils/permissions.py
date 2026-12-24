@@ -34,7 +34,7 @@ def check_memory_access_permissions(
 
     # Check if app exists and is active
     app = db.query(App).filter(App.id == app_id).first()
-    if not app:
+    if not app or app.owner_id != memory.user_id:
         return False
 
     # Check if app is paused/inactive

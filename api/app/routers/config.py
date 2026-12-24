@@ -1,8 +1,9 @@
 import os
 from typing import Any, Dict, Optional
 
+from app.authentication import dashboard_user
 from app.database import get_db
-from app.models import Config as ConfigModel
+from app.models import Config as ConfigModel, User
 from app.utils.memory import reset_memory_client
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -156,14 +157,37 @@ def save_config_to_db(db: Session, config: Dict[str, Any], key: str = "main"):
     db.refresh(db_config)
     return db_config.value
 
+def personal_configuration(db: Session, user: User) -> dict:
+    record = db.query(ConfigModel).filter_by(key=f"user:{user.id}").first()
+    return {"openmemory": {"custom_instructions": record.value.get("custom_instructions") if record else None}}
+
+
+def save_personal_configuration(db: Session, user: User, config: OpenMemoryConfig | None):
+    value = {"custom_instructions": config.custom_instructions if config else None}
+    save_config_to_db(db, value, key=f"user:{user.id}")
+    return {"openmemory": value}
+
+
+def update_personal_configuration(db: Session, user: User, config: ConfigSchema):
+    if "mem0" in config.model_fields_set:
+        raise HTTPException(status_code=403, detail="Provider configuration is platform managed")
+    if config.openmemory is None or "custom_instructions" not in config.openmemory.model_fields_set:
+        return personal_configuration(db, user)
+    return save_personal_configuration(db, user, config.openmemory)
+
+
 @router.get("/", response_model=ConfigSchema)
-async def get_configuration(db: Session = Depends(get_db)):
+async def get_configuration(db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    if principal is not None:
+        return personal_configuration(db, principal)
     """Get the current configuration."""
     config = get_config_from_db(db)
     return config
 
 @router.put("/", response_model=ConfigSchema)
-async def update_configuration(config: ConfigSchema, db: Session = Depends(get_db)):
+async def update_configuration(config: ConfigSchema, db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    if principal is not None:
+        return update_personal_configuration(db, principal, config)
     """Update the configuration."""
     current_config = get_config_from_db(db)
     
@@ -181,7 +205,9 @@ async def update_configuration(config: ConfigSchema, db: Session = Depends(get_d
     
 
 @router.patch("/", response_model=ConfigSchema)
-async def patch_configuration(config_update: ConfigSchema, db: Session = Depends(get_db)):
+async def patch_configuration(config_update: ConfigSchema, db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    if principal is not None:
+        return update_personal_configuration(db, principal, config_update)
     """Update parts of the configuration."""
     current_config = get_config_from_db(db)
 
@@ -202,7 +228,9 @@ async def patch_configuration(config_update: ConfigSchema, db: Session = Depends
 
 
 @router.post("/reset", response_model=ConfigSchema)
-async def reset_configuration(db: Session = Depends(get_db)):
+async def reset_configuration(db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    if principal is not None:
+        return save_personal_configuration(db, principal, None)
     """Reset the configuration to default values."""
     try:
         # Get the default configuration with proper provider setups
@@ -291,14 +319,18 @@ async def update_vector_store_configuration(vector_store_config: VectorStoreProv
     return current_config["mem0"]["vector_store"]
 
 @router.get("/openmemory", response_model=OpenMemoryConfig)
-async def get_openmemory_configuration(db: Session = Depends(get_db)):
+async def get_openmemory_configuration(db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    if principal is not None:
+        return personal_configuration(db, principal)["openmemory"]
     """Get only the OpenMemory configuration."""
     config = get_config_from_db(db)
     openmemory_config = config.get("openmemory", {})
     return openmemory_config
 
 @router.put("/openmemory", response_model=OpenMemoryConfig)
-async def update_openmemory_configuration(openmemory_config: OpenMemoryConfig, db: Session = Depends(get_db)):
+async def update_openmemory_configuration(openmemory_config: OpenMemoryConfig, db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    if principal is not None:
+        return save_personal_configuration(db, principal, openmemory_config)["openmemory"]
     """Update only the OpenMemory configuration."""
     current_config = get_config_from_db(db)
     

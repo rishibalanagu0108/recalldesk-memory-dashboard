@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import and_
 
+from app.authentication import dashboard_user, resolve_user
 from app.database import get_db
 from app.models import (
     User, App, Memory, MemoryState, Category, memory_categories, 
@@ -24,7 +25,7 @@ from uuid import uuid4
 router = APIRouter(prefix="/api/v1/backup", tags=["backup"])
 
 class ExportRequest(BaseModel):
-    user_id: str
+    user_id: str | None = None
     app_id: Optional[UUID] = None
     from_date: Optional[int] = None
     to_date: Optional[int] = None
@@ -74,7 +75,7 @@ def _export_sqlite(db: Session, req: ExportRequest) -> Dict[str, Any]:
     memory_ids = [m.id for m in memories]
 
     app_ids = sorted({m.app_id for m in memories if m.app_id})
-    apps = db.query(App).filter(App.id.in_(app_ids)).all() if app_ids else []
+    apps = db.query(App).filter(App.id.in_(app_ids), App.owner_id == user.id).all() if app_ids else []
 
     cats = sorted({c for m in memories for c in m.categories}, key = lambda c: str(c.id))
 
@@ -86,7 +87,8 @@ def _export_sqlite(db: Session, req: ExportRequest) -> Dict[str, Any]:
 
     acls = db.query(AccessControl).filter(
         AccessControl.subject_type == "app", 
-        AccessControl.subject_id.in_(app_ids) if app_ids else False
+        AccessControl.subject_id.in_([app.id for app in apps]),
+        (AccessControl.object_id.is_(None) | AccessControl.object_id.in_(memory_ids))
     ).all() if app_ids else []
 
     return {
@@ -237,7 +239,8 @@ def _export_logical_memories_gz(
     return buf.getvalue()
 
 @router.post("/export")
-async def export_backup(req: ExportRequest, db: Session = Depends(get_db)): 
+async def export_backup(req: ExportRequest, db: Session = Depends(get_db), principal: User | None = Depends(dashboard_user)):
+    req.user_id = resolve_user(db, principal, req.user_id).user_id
     sqlite_payload = _export_sqlite(db=db, req=req)
     memories_blob = _export_logical_memories_gz(
         db=db, 
@@ -265,9 +268,10 @@ async def export_backup(req: ExportRequest, db: Session = Depends(get_db)):
 @router.post("/import")
 async def import_backup(
     file: UploadFile = File(..., description="Zip with memories.json and memories.jsonl.gz"), 
-    user_id: str = Form(..., description="Import memories into this user_id"),
+    user_id: str | None = Form(None, description="Import memories into this user_id"),
     mode: str = Query("overwrite"), 
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ): 
     if not file.filename.endswith(".zip"): 
         raise HTTPException(status_code=400, detail="Expected a zip file.")
@@ -275,9 +279,8 @@ async def import_backup(
     if mode not in {"skip", "overwrite"}:
         raise HTTPException(status_code=400, detail="Invalid mode. Must be 'skip' or 'overwrite'.")
     
-    user = db.query(User).filter(User.user_id == user_id).first()
-    if not user: 
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, user_id)
+    user_id = user.user_id
 
     content = await file.read()
     try:
@@ -315,7 +318,7 @@ async def import_backup(
     for c in sqlite_data.get("categories", []): 
         cat = db.query(Category).filter(Category.name == c["name"]).first()
         if not cat: 
-            cat = Category(name=c["name"], description=c.get("description"))
+            cat = Category(name=c["name"], description=c.get("description") if principal is None else None)
             db.add(cat)
             db.commit()
             db.refresh(cat)
@@ -327,7 +330,7 @@ async def import_backup(
         existing = db.query(Memory).filter(Memory.id == incoming_id).first()
 
         # Cross-user collision: always mint a new UUID and import as a new memory
-        if existing and existing.user_id != user.id:
+        if (existing and existing.user_id != user.id) or (principal is not None and existing is None):
             target_id = uuid4()
         else:
             target_id = incoming_id
@@ -390,8 +393,13 @@ async def import_backup(
 
     for h in sqlite_data.get("status_history", []): 
         hid = UUID(h["id"])
-        mem_id = old_to_new_id.get(h["memory_id"], UUID(h["memory_id"]))
+        mem_id = old_to_new_id.get(h["memory_id"])
+        if mem_id is None:
+            continue
         exists = db.query(MemoryStatusHistory).filter(MemoryStatusHistory.id == hid).first()
+        if exists and exists.memory_id != mem_id:
+            hid = uuid4()
+            exists = None
         if exists and mode == "skip":
             continue
         rec = exists if exists else MemoryStatusHistory(id=hid)
@@ -429,9 +437,18 @@ async def import_backup(
 
         for rec in iter_logical_records():
             old_id = rec["id"]
-            new_id = old_to_new_id.get(old_id, UUID(old_id))
-            content = rec.get("content") or ""
-            metadata = rec.get("metadata") or {}
+            new_id = old_to_new_id.get(old_id)
+            if new_id is None:
+                continue
+            owned = db.query(Memory).filter_by(id=new_id, user_id=user.id).first()
+            if owned is None:
+                continue
+            if principal is not None:
+                existing_vector = memory_client.get(str(new_id))
+                if existing_vector is not None and existing_vector.get("user_id") != user_id:
+                    raise HTTPException(status_code=409, detail="Memory vector ownership could not be verified")
+            content = owned.content
+            metadata = {} if principal is not None else (rec.get("metadata") or {})
             created_at = rec.get("created_at")
             updated_at = rec.get("updated_at")
 

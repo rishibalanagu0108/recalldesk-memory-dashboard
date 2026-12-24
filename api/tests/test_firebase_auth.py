@@ -73,7 +73,7 @@ def test_firebase_mode_rejects_legacy_secret_and_unscoped_routes(firebase_client
     assert client.get("/api/v1/me", headers={"Authorization": "Bearer test-token-only-for-local-tests-123456"}).status_code == 401
     assert login(client, "alice", origin="https://other.example.test").status_code == 403
     assert login(client, "alice").status_code == 200
-    assert client.get("/api/v1/memories/?user_id=portfolio-demo").status_code == 403
+    assert client.get("/api/v1/config/mem0/llm").status_code == 403
     assert client.get("/mcp/openmemory/http/portfolio-demo").status_code == 403
 
 

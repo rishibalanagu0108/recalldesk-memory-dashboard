@@ -1,3 +1,4 @@
+from app.authentication import dashboard_user, resolve_user
 from app.database import get_db
 from app.models import App, Memory, MemoryState, User
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,12 +8,11 @@ router = APIRouter(prefix="/api/v1/stats", tags=["stats"])
 
 @router.get("/")
 async def get_profile(
-    user_id: str,
-    db: Session = Depends(get_db)
+    user_id: str | None = None,
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, user_id)
     
     # Get total number of memories
     total_memories = db.query(Memory).filter(Memory.user_id == user.id, Memory.state != MemoryState.deleted).count()

@@ -1,8 +1,9 @@
 from typing import Optional
 from uuid import UUID
 
+from app.authentication import dashboard_user
 from app.database import get_db
-from app.models import App, Memory, MemoryAccessLog, MemoryState
+from app.models import App, Memory, MemoryAccessLog, MemoryState, User
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import desc, func
 from sqlalchemy.orm import Session, joinedload
@@ -10,8 +11,11 @@ from sqlalchemy.orm import Session, joinedload
 router = APIRouter(prefix="/api/v1/apps", tags=["apps"])
 
 # Helper functions
-def get_app_or_404(db: Session, app_id: UUID) -> App:
-    app = db.query(App).filter(App.id == app_id).first()
+def get_app_or_404(db: Session, app_id: UUID, principal: User | None = None) -> App:
+    query = db.query(App).filter(App.id == app_id)
+    if principal is not None:
+        query = query.filter(App.owner_id == principal.id)
+    app = query.first()
     if not app:
         raise HTTPException(status_code=404, detail="App not found")
     return app
@@ -25,21 +29,21 @@ async def list_apps(
     sort_direction: str = 'asc',
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    # Create a subquery for memory counts
-    memory_counts = db.query(
-        Memory.app_id,
-        func.count(Memory.id).label('memory_count')
-    ).filter(
+    memory_counts = db.query(Memory.app_id, func.count(Memory.id).label('memory_count')).filter(
         Memory.state.in_([MemoryState.active, MemoryState.paused, MemoryState.archived])
-    ).group_by(Memory.app_id).subquery()
-
-    # Create a subquery for access counts
+    )
     access_counts = db.query(
         MemoryAccessLog.app_id,
         func.count(func.distinct(MemoryAccessLog.memory_id)).label('access_count')
-    ).group_by(MemoryAccessLog.app_id).subquery()
+    ).join(Memory, Memory.id == MemoryAccessLog.memory_id)
+    if principal is not None:
+        memory_counts = memory_counts.filter(Memory.user_id == principal.id)
+        access_counts = access_counts.filter(Memory.user_id == principal.id)
+    memory_counts = memory_counts.group_by(Memory.app_id).subquery()
+    access_counts = access_counts.group_by(MemoryAccessLog.app_id).subquery()
 
     # Base query
     query = db.query(
@@ -56,6 +60,9 @@ async def list_apps(
         access_counts,
         App.id == access_counts.c.app_id
     )
+
+    if principal is not None:
+        query = query.filter(App.owner_id == principal.id)
 
     if name:
         query = query.filter(App.name.ilike(f"%{name}%"))
@@ -101,22 +108,26 @@ async def list_apps(
 @router.get("/{app_id}")
 async def get_app_details(
     app_id: UUID,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    app = get_app_or_404(db, app_id)
+    app = get_app_or_404(db, app_id, principal)
 
     # Get memory access statistics
     access_stats = db.query(
         func.count(MemoryAccessLog.id).label("total_memories_accessed"),
         func.min(MemoryAccessLog.accessed_at).label("first_accessed"),
         func.max(MemoryAccessLog.accessed_at).label("last_accessed")
-    ).filter(MemoryAccessLog.app_id == app_id).first()
+    ).join(Memory, Memory.id == MemoryAccessLog.memory_id).filter(MemoryAccessLog.app_id == app_id)
+    created = db.query(Memory).filter(Memory.app_id == app_id)
+    if principal is not None:
+        access_stats = access_stats.filter(Memory.user_id == principal.id)
+        created = created.filter(Memory.user_id == principal.id)
+    access_stats = access_stats.first()
 
     return {
         "is_active": app.is_active,
-        "total_memories_created": db.query(Memory)
-            .filter(Memory.app_id == app_id)
-            .count(),
+        "total_memories_created": created.count(),
         "total_memories_accessed": access_stats.total_memories_accessed or 0,
         "first_accessed": access_stats.first_accessed,
         "last_accessed": access_stats.last_accessed
@@ -128,13 +139,17 @@ async def list_app_memories(
     app_id: UUID,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    get_app_or_404(db, app_id)
+    get_app_or_404(db, app_id, principal)
     query = db.query(Memory).filter(
         Memory.app_id == app_id,
         Memory.state.in_([MemoryState.active, MemoryState.paused, MemoryState.archived])
     )
+    if principal is not None:
+        query = query.filter(Memory.user_id == principal.id)
+
     # Add eager loading for categories
     query = query.options(joinedload(Memory.categories))
     total = query.count()
@@ -164,9 +179,11 @@ async def list_app_accessed_memories(
     app_id: UUID,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
     
+    get_app_or_404(db, app_id, principal)
     # Get memories with access counts
     query = db.query(
         Memory,
@@ -181,6 +198,9 @@ async def list_app_accessed_memories(
     ).order_by(
         desc("access_count")
     )
+
+    if principal is not None:
+        query = query.filter(Memory.user_id == principal.id)
 
     # Add eager loading for categories
     query = query.options(joinedload(Memory.categories))
@@ -215,9 +235,10 @@ async def list_app_accessed_memories(
 async def update_app_details(
     app_id: UUID,
     is_active: bool,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    app = get_app_or_404(db, app_id)
+    app = get_app_or_404(db, app_id, principal)
     app.is_active = is_active
     db.commit()
     return {"status": "success", "message": "Updated app details successfully"}

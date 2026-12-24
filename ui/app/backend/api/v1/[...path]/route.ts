@@ -35,7 +35,9 @@ async function forward(request: Request, context: RouteContext) {
   const logout = firebase && route === "auth/logout" && request.method === "POST";
   const profile = firebase && route === "me" && request.method === "GET";
   const sessionMutation = sessionExchange || logout;
-  if (firebase && !sessionMutation && !profile) {
+  const resource = ["apps", "memories", "stats", "backup"].includes(path[0]) ||
+    ["config", "config/openmemory", "config/reset"].includes(route);
+  if (firebase && !sessionMutation && !profile && !resource) {
     return new Response("Resource access is unavailable in Firebase identity mode.", { status: 403 });
   }
 
@@ -53,10 +55,10 @@ async function forward(request: Request, context: RouteContext) {
     headers.set("Authorization", authorization);
   } else {
     const cookie = firebaseSessionCookie(request);
-    if (!cookie && profile) return new Response("Authentication required.", { status: 401 });
+    if (!cookie && !logout) return new Response("Authentication required.", { status: 401 });
     if (cookie) headers.set("Cookie", cookie);
   }
-  if (sessionMutation && origin) headers.set("Origin", origin);
+  if (firebase && origin) headers.set("Origin", origin);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
 

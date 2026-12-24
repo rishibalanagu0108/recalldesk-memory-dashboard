@@ -31,7 +31,10 @@ test("Firebase mode exchanges a verified token, proxies the session, and blocks 
   expect(profile.email).toBe("alice@example.test");
   expect(await (await request.get(`${prefix}/me?user_id=another-user`, { headers: { Cookie: cookie } })).json()).toEqual(profile);
   expect((await request.get("/", { headers: { Cookie: cookie } })).status()).toBe(200);
-  expect((await request.get(`${prefix}/memories?user_id=portfolio-demo`, { headers: { Cookie: cookie } })).status()).toBe(403);
+  const ownMemories = await request.get(`${prefix}/memories?user_id=portfolio-demo`, { headers: { Cookie: cookie } });
+  expect(ownMemories.status()).toBe(200);
+  expect((await ownMemories.json()).total).toBe(0);
+  expect((await request.get(`${prefix}/config/mem0/llm`, { headers: { Cookie: cookie } })).status()).toBe(403);
 
   const logout = await request.post(`${prefix}/auth/logout`, { headers: { Origin: origin, Cookie: cookie } });
   expect(logout.status()).toBe(200);

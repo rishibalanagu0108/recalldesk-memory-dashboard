@@ -78,7 +78,7 @@ def configure_firebase(app: FastAPI):
 
 
 class FirebaseRouteGate:
-    """Allow identity routes only until resource-level authorization is implemented."""
+    """Expose the tenant-authorized dashboard routes while MCP remains closed."""
 
     ALLOWED = {
         ("GET", "/healthz"),
@@ -91,7 +91,13 @@ class FirebaseRouteGate:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or (scope["method"], scope["path"]) in self.ALLOWED:
+        path = scope.get("path", "").rstrip("/")
+        dashboard_resource = (
+            any(path == prefix or path.startswith(prefix + "/") for prefix in (
+                "/api/v1/apps", "/api/v1/memories", "/api/v1/stats", "/api/v1/backup"
+            )) or path in {"/api/v1/config", "/api/v1/config/openmemory", "/api/v1/config/reset"}
+        )
+        if scope["type"] != "http" or (scope["method"], scope["path"]) in self.ALLOWED or dashboard_resource:
             await self.app(scope, receive, send)
             return
         response = JSONResponse({"detail": "Resource access is unavailable in Firebase identity mode"},
@@ -147,6 +153,24 @@ def provision_user(db: Session, claims: dict) -> User:
             return existing
         raise HTTPException(status_code=409, detail="Account identity could not be provisioned") from error
     db.refresh(user)
+    return user
+
+
+def dashboard_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """Resolve the authenticated owner; reviewer mode retains its existing contract."""
+    if not hasattr(request.app.state, "firebase_app"):
+        return None
+    if request.method not in {"GET", "HEAD"}:
+        require_dashboard_origin(request)
+    return provision_user(db, require_session(request))
+
+
+def resolve_user(db: Session, principal: User | None, user_id: str | None) -> User:
+    if principal is not None:
+        return principal
+    user = db.query(User).filter(User.user_id == user_id).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
     return user
 
 

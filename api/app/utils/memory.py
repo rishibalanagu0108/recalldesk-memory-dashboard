@@ -442,7 +442,7 @@ def get_memory_client(custom_instructions: str = None):
                 json_config = db_config.value
                 
                 # Extract custom instructions from openmemory settings
-                if "openmemory" in json_config and "custom_instructions" in json_config["openmemory"]:
+                if os.getenv("RECALLDESK_AUTH_MODE", "reviewer") == "reviewer" and "openmemory" in json_config and "custom_instructions" in json_config["openmemory"]:
                     db_custom_instructions = json_config["openmemory"]["custom_instructions"]
                 
                 # Override defaults with configurations from the database

@@ -1,0 +1,30 @@
+{
+  "task": "MU-04",
+  "gate": "tenant-isolation",
+  "kind": "command",
+  "attempt": "9ed1b7cb-74d2-4596-a263-3025dac42dbb",
+  "command": "cd api && python -m pytest -q tests/test_tenant_isolation.py",
+  "started_at": "2026-12-24T16:54:11.743Z",
+  "observed_at": "2026-12-24T16:54:25.499Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "...                                                                      [100%]\r\n============================== warnings summary ===============================\r\napp\\schemas.py:54\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\schemas.py:54: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    @validator('created_at', pre=True)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n3 passed, 1 warning in 8.56s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "faf1cdd725abca1927e5db2ce3efff62f594de49",
+    "dirty": true
+  },
+  "source_hash": "b72033b382903bdca249f5fd2ff914f554a44839a8b53b65f38c55c101caa01e",
+  "before_hash": "b72033b382903bdca249f5fd2ff914f554a44839a8b53b65f38c55c101caa01e",
+  "config_hash": "79df356e87cfb7763112c2e9293a4a99ea5332982a995dec16f95134a3f27e20",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "149c86f4e227dc62d45ba3fd8a0b787ecf771b056969546f76957170491da224"
+}

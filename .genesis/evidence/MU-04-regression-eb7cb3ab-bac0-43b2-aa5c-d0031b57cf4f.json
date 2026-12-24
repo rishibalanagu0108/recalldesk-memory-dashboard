@@ -1,0 +1,30 @@
+{
+  "task": "MU-04",
+  "gate": "regression",
+  "kind": "command",
+  "attempt": "eb7cb3ab-bac0-43b2-aa5c-d0031b57cf4f",
+  "command": "cd api && python -m pytest -q",
+  "started_at": "2026-12-24T16:54:29.136Z",
+  "observed_at": "2026-12-24T16:55:19.111Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "......................................................s                  [100%]\r\n============================== warnings summary ===============================\r\napp\\schemas.py:54\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\schemas.py:54: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    @validator('created_at', pre=True)\r\n\r\ntests/test_integration.py::test_backend_authentication[/api/v1/stats/?user_id=test-reviewer]\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_fresh_schema_enforces_identity_and_agent_key_constraints\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\alembic\\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.\r\n    util.warn_deprecated(\r\n\r\ntests/test_integration.py::test_config_save_and_reset\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\routers\\config.py:342: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    current_config[\"openmemory\"].update(openmemory_config.dict(exclude_none=True))\r\n\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_post_messages_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_streamable_http_route_is_registered\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\fastapi\\openapi\\utils.py:295: UserWarning: Duplicate Operation ID handle_streamable_http_mcp__client_name__http__user_id__delete for function handle_streamable_http at C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\mcp_server.py\r\n    warnings.warn(message, stacklevel=1)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n54 passed, 1 skipped, 13 warnings in 43.34s\r\n",
+  "stderr": "",
+  "failure": "source-mutated",
+  "receipt": null,
+  "revision": {
+    "commit": "faf1cdd725abca1927e5db2ce3efff62f594de49",
+    "dirty": true
+  },
+  "source_hash": "443d22512c2c2ebc799c0bbd5cae1cd93ce269d29c7e8ccca5354eff2e5539e2",
+  "before_hash": "b72033b382903bdca249f5fd2ff914f554a44839a8b53b65f38c55c101caa01e",
+  "config_hash": "79df356e87cfb7763112c2e9293a4a99ea5332982a995dec16f95134a3f27e20",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "4c12b280149c689ea2ee3d4672a57e53f534588c100966b230e72fbb033c2dbe"
+}

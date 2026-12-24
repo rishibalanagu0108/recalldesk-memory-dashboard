@@ -3,11 +3,13 @@ from datetime import UTC, datetime
 from typing import List, Optional, Set
 from uuid import UUID
 
+from app.authentication import dashboard_user, resolve_user
 from app.database import get_db
 from app.models import (
     AccessControl,
     App,
     Category,
+    Config,
     Memory,
     MemoryAccessLog,
     MemoryState,
@@ -27,15 +29,24 @@ from sqlalchemy.orm import Session, joinedload
 router = APIRouter(prefix="/api/v1/memories", tags=["memories"])
 
 
-def get_memory_or_404(db: Session, memory_id: UUID) -> Memory:
-    memory = db.query(Memory).filter(Memory.id == memory_id).first()
+def get_memory_or_404(db: Session, memory_id: UUID, owner_id: UUID | None = None) -> Memory:
+    query = db.query(Memory).filter(Memory.id == memory_id)
+    if owner_id is not None:
+        query = query.filter(Memory.user_id == owner_id)
+    memory = query.first()
     if not memory:
         raise HTTPException(status_code=404, detail="Memory not found")
     return memory
 
 
+def require_owned_vector(client, memory_id: UUID, user_id: str):
+    record = client.get(str(memory_id))
+    if record is None or record.get("user_id") != user_id:
+        raise HTTPException(status_code=409, detail="Memory vector ownership could not be verified")
+
+
 def update_memory_state(db: Session, memory_id: UUID, new_state: MemoryState, user_id: UUID):
-    memory = get_memory_or_404(db, memory_id)
+    memory = get_memory_or_404(db, memory_id, user_id)
     old_state = memory.state
 
     # Update memory state
@@ -100,7 +111,7 @@ def get_accessible_memory_ids(db: Session, app_id: UUID) -> Set[UUID]:
 # List all memories with filtering
 @router.get("/", response_model=Page[MemoryResponse])
 async def list_memories(
-    user_id: str,
+    user_id: str | None = None,
     app_id: Optional[UUID] = None,
     from_date: Optional[int] = Query(
         None,
@@ -117,11 +128,10 @@ async def list_memories(
     search_query: Optional[str] = None,
     sort_column: Optional[str] = Query(None, description="Column to sort by (memory, categories, app_name, created_at)"),
     sort_direction: Optional[str] = Query(None, description="Sort direction (asc or desc)"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, user_id)
 
     # Build base query
     query = db.query(Memory).filter(
@@ -184,12 +194,11 @@ async def list_memories(
 # Get all categories
 @router.get("/categories")
 async def get_categories(
-    user_id: str,
-    db: Session = Depends(get_db)
+    user_id: str | None = None,
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, user_id)
 
     # Get unique categories associated with the user's memories
     # Get all memories
@@ -200,13 +209,13 @@ async def get_categories(
     unique_categories = list(set(categories))
 
     return {
-        "categories": unique_categories,
+        "categories": [{"id": c.id, "name": c.name, "description": None} for c in unique_categories] if principal is not None else unique_categories,
         "total": len(unique_categories)
     }
 
 
 class CreateMemoryRequest(BaseModel):
-    user_id: str
+    user_id: str | None = None
     text: str
     metadata: dict = {}
     infer: bool = True
@@ -217,11 +226,10 @@ class CreateMemoryRequest(BaseModel):
 @router.post("/")
 async def create_memory(
     request: CreateMemoryRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == request.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, request.user_id)
     # Get or create app
     app_obj = db.query(App).filter(App.name == request.app,
                                    App.owner_id == user.id).first()
@@ -236,7 +244,7 @@ async def create_memory(
         raise HTTPException(status_code=403, detail=f"App {request.app} is currently paused on OpenMemory. Cannot create new memories.")
 
     # Log what we're about to do
-    logging.info(f"Creating memory for user_id: {request.user_id} with app: {request.app}")
+    logging.info("Creating memory for authenticated owner %s", user.user_id)
     
     # Try to get memory client safely
     try:
@@ -247,20 +255,25 @@ async def create_memory(
         logging.warning(f"Memory client unavailable: {client_error}.")
         raise HTTPException(status_code=503, detail="Memory service unavailable") from client_error
 
-    # Try to save to Qdrant via memory_client
+    options = {}
+    if principal is not None:
+        preferences = db.query(Config).filter_by(key=f"user:{user.id}").first()
+        if preferences and preferences.value.get("custom_instructions"):
+            options["prompt"] = preferences.value["custom_instructions"]
+
+    # Try to save via memory_client
     try:
         qdrant_response = memory_client.add(
             request.text,
-            user_id=request.user_id,  # Use string user_id to match search
+            user_id=user.user_id,  # Stable server-derived vector namespace
             metadata={
                 "source_app": "openmemory",
                 "mcp_client": request.app,
             },
-            infer=request.infer
+            infer=request.infer,
+            **options,
         )
         
-        # Log the response for debugging
-        logging.info(f"Qdrant response: {qdrant_response}")
         
         # Process Qdrant response
         if isinstance(qdrant_response, dict) and 'results' in qdrant_response:
@@ -274,6 +287,8 @@ async def create_memory(
                     # Check if memory already exists
                     existing_memory = db.query(Memory).filter(Memory.id == memory_id).first()
                     
+                    if existing_memory and existing_memory.user_id != user.id:
+                        raise ValueError("Memory service returned an ID owned by another user")
                     if existing_memory:
                         # Update existing memory
                         existing_memory.state = MemoryState.active
@@ -323,9 +338,10 @@ async def create_memory(
 @router.get("/{memory_id}")
 async def get_memory(
     memory_id: UUID,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    memory = get_memory_or_404(db, memory_id)
+    memory = get_memory_or_404(db, memory_id, principal.id if principal else None)
     return {
         "id": memory.id,
         "text": memory.content,
@@ -340,17 +356,19 @@ async def get_memory(
 
 class DeleteMemoriesRequest(BaseModel):
     memory_ids: List[UUID]
-    user_id: str
+    user_id: str | None = None
 
 # Delete multiple memories
 @router.delete("/")
 async def delete_memories(
     request: DeleteMemoriesRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == request.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, request.user_id)
+
+    for memory_id in request.memory_ids:
+        get_memory_or_404(db, memory_id, user.id)
 
     # Get memory client to delete from vector store
     try:
@@ -369,6 +387,10 @@ async def delete_memories(
             detail=f"Memory service unavailable: {str(client_error)}"
         )
 
+    if principal is not None:
+        for memory_id in request.memory_ids:
+            require_owned_vector(memory_client, memory_id, user.user_id)
+
     # Delete from vector store then mark as deleted in database
     for memory_id in request.memory_ids:
         try:
@@ -385,11 +407,17 @@ async def delete_memories(
 @router.post("/actions/archive")
 async def archive_memories(
     memory_ids: List[UUID],
-    user_id: UUID,
-    db: Session = Depends(get_db)
+    user_id: UUID | None = None,
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
+    owner_id = principal.id if principal else user_id
+    if owner_id is None:
+        raise HTTPException(status_code=422, detail="Owner required")
     for memory_id in memory_ids:
-        update_memory_state(db, memory_id, MemoryState.archived, user_id)
+        get_memory_or_404(db, memory_id, owner_id)
+    for memory_id in memory_ids:
+        update_memory_state(db, memory_id, MemoryState.archived, owner_id)
     return {"message": f"Successfully archived {len(memory_ids)} memories"}
 
 
@@ -400,13 +428,14 @@ class PauseMemoriesRequest(BaseModel):
     all_for_app: bool = False
     global_pause: bool = False
     state: Optional[MemoryState] = None
-    user_id: str
+    user_id: str | None = None
 
 # Pause access to memories
 @router.post("/actions/pause")
 async def pause_memories(
     request: PauseMemoriesRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
     
     global_pause = request.global_pause
@@ -416,17 +445,19 @@ async def pause_memories(
     category_ids = request.category_ids
     state = request.state or MemoryState.paused
 
-    user = db.query(User).filter(User.user_id == request.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, request.user_id)
     
     user_id = user.id
+    if memory_ids:
+        for memory_id in memory_ids:
+            get_memory_or_404(db, memory_id, user_id)
     
     if global_pause:
         # Pause all memories
         memories = db.query(Memory).filter(
             Memory.state != MemoryState.deleted,
-            Memory.state != MemoryState.archived
+            Memory.state != MemoryState.archived,
+            Memory.user_id == user.id
         ).all()
         for memory in memories:
             update_memory_state(db, memory.id, state, user_id)
@@ -436,9 +467,9 @@ async def pause_memories(
         # Pause all memories for an app
         memories = db.query(Memory).filter(
             Memory.app_id == app_id,
-            Memory.user_id == user.id,
             Memory.state != MemoryState.deleted,
-            Memory.state != MemoryState.archived
+            Memory.state != MemoryState.archived,
+            Memory.user_id == user.id
         ).all()
         for memory in memories:
             update_memory_state(db, memory.id, state, user_id)
@@ -466,7 +497,8 @@ async def pause_memories(
         memories = db.query(Memory).join(Memory.categories).filter(
             Category.id.in_(category_ids),
             Memory.state != MemoryState.deleted,
-            Memory.state != MemoryState.archived
+            Memory.state != MemoryState.archived,
+            Memory.user_id == user.id
         ).all()
         for memory in memories:
             update_memory_state(db, memory.id, state, user_id)
@@ -481,9 +513,13 @@ async def get_memory_access_log(
     memory_id: UUID,
     page: int = Query(1, ge=1),
     page_size: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
+    get_memory_or_404(db, memory_id, principal.id if principal else None)
     query = db.query(MemoryAccessLog).filter(MemoryAccessLog.memory_id == memory_id)
+    if principal is not None:
+        query = query.join(App, App.id == MemoryAccessLog.app_id).filter(App.owner_id == principal.id)
     total = query.count()
     logs = query.order_by(MemoryAccessLog.accessed_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
 
@@ -502,19 +538,18 @@ async def get_memory_access_log(
 
 class UpdateMemoryRequest(BaseModel):
     memory_content: str
-    user_id: str
+    user_id: str | None = None
 
 # Update a memory
 @router.put("/{memory_id}")
 async def update_memory(
     memory_id: UUID,
     request: UpdateMemoryRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == request.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    memory = get_memory_or_404(db, memory_id)
+    user = resolve_user(db, principal, request.user_id)
+    memory = get_memory_or_404(db, memory_id, user.id)
     try:
         memory_client = get_memory_client()
         if not memory_client:
@@ -523,6 +558,8 @@ async def update_memory(
         logging.warning(f"Memory client unavailable: {client_error}")
         raise HTTPException(status_code=503, detail="Memory service unavailable") from client_error
 
+    if principal is not None:
+        require_owned_vector(memory_client, memory_id, user.user_id)
     try:
         memory_client.update(str(memory_id), text=request.memory_content)
     except Exception as update_error:
@@ -535,7 +572,7 @@ async def update_memory(
     return memory
 
 class FilterMemoriesRequest(BaseModel):
-    user_id: str
+    user_id: str | None = None
     page: int = 1
     size: int = 10
     search_query: Optional[str] = None
@@ -550,11 +587,10 @@ class FilterMemoriesRequest(BaseModel):
 @router.post("/filter", response_model=Page[MemoryResponse])
 async def filter_memories(
     request: FilterMemoriesRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
-    user = db.query(User).filter(User.user_id == request.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, request.user_id)
 
     # Build base query
     query = db.query(Memory).filter(
@@ -642,17 +678,16 @@ async def filter_memories(
 @router.get("/{memory_id}/related", response_model=Page[MemoryResponse])
 async def get_related_memories(
     memory_id: UUID,
-    user_id: str,
+    user_id: str | None = None,
     params: Params = Depends(),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    principal: User | None = Depends(dashboard_user),
 ):
     # Validate user
-    user = db.query(User).filter(User.user_id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    user = resolve_user(db, principal, user_id)
     
     # Get the source memory
-    memory = get_memory_or_404(db, memory_id)
+    memory = get_memory_or_404(db, memory_id, user.id)
     
     # Extract category IDs from the source memory
     category_ids = [category.id for category in memory.categories]

@@ -127,6 +127,10 @@ The identity columns and API key table are additive, and the migration preserves
 
 `RECALLDESK_AUTH_MODE=reviewer` remains the default private demo mode. The new `firebase` mode requires a Firebase project ID, server-only Admin credentials and an exact dashboard origin. It accepts recently authenticated, email-verified Firebase ID tokens at the session exchange endpoint, issues a Secure HttpOnly session cookie, verifies revocation, and provisions an account by its verified issuer and subject. It refuses to link a legacy account based on matching email. Until MU-04 adds ownership authorization, Firebase mode permits only health, session exchange, profile and logout routes. The Firebase-mode dashboard proxy forwards only the intended session cookie or exchange token. Actual login, registration and password recovery screens are part of MU-06.
 
+### MU-04 tenant isolation handoff
+
+Firebase dashboard resource requests now resolve the owner from a verified session and require the configured origin for mutations. The legacy user ID fields remain accepted for reviewer compatibility. Memory and app lookups, bulk operations, statistics, categories, logs and related memories apply owner checks. Vector mutations require a matching user namespace as well as relational ownership. Backup imports remap foreign IDs and ignore unmapped history or vector records. Personal instructions use per-user records in the existing configuration table and are passed to memory creation per request. Provider configuration remains available only in reviewer mode. MCP access in Firebase mode remains gated until MU-05.
+
 ## 7. Release acceptance criteria
 
 | ID | Observable outcome |
