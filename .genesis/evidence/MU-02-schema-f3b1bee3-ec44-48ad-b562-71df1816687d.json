@@ -1,0 +1,30 @@
+{
+  "task": "MU-02",
+  "gate": "schema",
+  "kind": "command",
+  "attempt": "f3b1bee3-ec44-48ad-b562-71df1816687d",
+  "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+  "started_at": "2026-12-24T13:14:22.478Z",
+  "observed_at": "2026-12-24T13:14:36.519Z",
+  "exit_code": 2,
+  "signal": null,
+  "stdout": "\r\n=================================== ERRORS ====================================\r\n______________ ERROR collecting tests/test_multi_user_schema.py _______________\r\ntests\\test_multi_user_schema.py:17: in <module>\r\n    from app.models import ApiKey, App, Memory, User\r\napp\\models.py:7: in <module>\r\n    from app.utils.categorization import get_categories_for_memory\r\napp\\utils\\categorization.py:7: in <module>\r\n    from openai import OpenAI\r\n..\\.venv\\Lib\\site-packages\\openai\\__init__.py:9: in <module>\r\n    from . import types\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\__init__.py:68: in <module>\r\n    from .eval_create_params import EvalCreateParams as EvalCreateParams\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\eval_create_params.py:10: in <module>\r\n    from .graders.grader_inputs_param import GraderInputsParam\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\graders\\__init__.py:5: in <module>\r\n    from .multi_grader import MultiGrader as MultiGrader\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\graders\\multi_grader.py:8: in <module>\r\n    from .label_model_grader import LabelModelGrader\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\graders\\label_model_grader.py:7: in <module>\r\n    from .grader_inputs import GraderInputs\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\graders\\grader_inputs.py:7: in <module>\r\n    from ..responses.response_input_text import ResponseInputText\r\n..\\.venv\\Lib\\site-packages\\openai\\types\\responses\\__init__.py:5: in <module>\r\n    from .tool import Tool as Tool\r\n<frozen importlib._bootstrap>:1360: in _find_and_load\r\n    ???\r\n<frozen importlib._bootstrap>:1322: in _find_and_load_unlocked\r\n    ???\r\n<frozen importlib._bootstrap>:1262: in _find_spec\r\n    ???\r\n<frozen importlib._bootstrap_external>:1532: in find_spec\r\n    ???\r\n<frozen importlib._bootstrap_external>:1506: in _get_spec\r\n    ???\r\n<frozen importlib._bootstrap_external>:1609: in find_spec\r\n    ???\r\n<frozen importlib._bootstrap_external>:1652: in _fill_cache\r\n    ???\r\nE   OSError: [WinError 1450] Insufficient system resources exist to complete the requested service: \"C:\\\\Users\\\\shyam\\\\Documents\\\\Rishik's Projects\\\\recalldesk-memory-dashboard\\\\.venv\\\\Lib\\\\site-packages\\\\openai\\\\types\\\\responses\"\r\n=========================== short test summary info ===========================\r\nERROR tests/test_multi_user_schema.py - OSError: [WinError 1450] Insufficient...\r\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\r\n1 error in 5.72s\r\n",
+  "stderr": "",
+  "failure": "command-failed",
+  "receipt": null,
+  "revision": {
+    "commit": "f1bce5e307963f15a81b8c3c1312fc2ed69a792f",
+    "dirty": true
+  },
+  "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
+  "before_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
+  "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "d121005863d7c23e83dd05c17673347ad3d7e4d769440b88bb686905ef66a179"
+}

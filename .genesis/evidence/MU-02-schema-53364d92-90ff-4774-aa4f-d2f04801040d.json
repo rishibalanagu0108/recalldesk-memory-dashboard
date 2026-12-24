@@ -1,0 +1,30 @@
+{
+  "task": "MU-02",
+  "gate": "schema",
+  "kind": "command",
+  "attempt": "53364d92-90ff-4774-aa4f-d2f04801040d",
+  "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+  "started_at": "2026-12-24T13:11:54.583Z",
+  "observed_at": "2026-12-24T13:12:02.520Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "....                                                                     [100%]\r\n============================== warnings summary ===============================\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_fresh_schema_enforces_identity_and_agent_key_constraints\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\alembic\\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.\r\n    util.warn_deprecated(\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n4 passed, 7 warnings in 4.31s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "f1bce5e307963f15a81b8c3c1312fc2ed69a792f",
+    "dirty": true
+  },
+  "source_hash": "78c2fbf206c82e1eee8da84c939952e4c954aabcbe46155ae7eb3bb2c7774eeb",
+  "before_hash": "78c2fbf206c82e1eee8da84c939952e4c954aabcbe46155ae7eb3bb2c7774eeb",
+  "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "02f7ac67d0b6d39a18e6dc0bf4978182293473a881eab79f9bde817e3c553379"
+}

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-24T12:36:47.041Z",
-    "updated_at": "2026-12-24T13:05:36.850Z"
+    "updated_at": "2026-12-24T13:18:24.241Z"
   },
   "policy": {
     "ponytail": "full",
@@ -26,8 +26,8 @@
     "phase": "build",
     "status": "blocked",
     "active_task": "MU-02",
-    "blocker": "High-risk independent human review pending; both executable Genesis gates passed, and PostgreSQL regression passed.",
-    "next_action": "Review the dedicated MU-02 draft pull request and CI evidence, then explicitly approve the independent-review gate before starting MU-03."
+    "blocker": "Local migration and regression gates passed, but GitHub branch PostgreSQL/browser checks and high-risk independent human review are pending.",
+    "next_action": "Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks."
   },
   "commands": {
     "baseline": {
@@ -67,6 +67,16 @@
       "recorded_at": "2026-12-24T12:38:17.915Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-a6b70e1f",
+      "title": "Stage branch CI and production-safe migrations",
+      "text": "Run SQLite, PostgreSQL and Playwright checks on codex task branch pushes as well as main and pull requests. Only main can publish or deploy. Verify the unversioned legacy schema and upgrade within a transaction before backend startup, preserving compatibility with the old private-reviewer image.",
+      "status": "accepted",
+      "source": "User requested each tested substage be merged and deployed",
+      "recorded_at": "2026-12-24T13:13:03.815Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -96,6 +106,24 @@
       "tags": [],
       "recorded_at": "2026-12-24T13:04:34.971Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-f138ca39",
+      "title": "Verified hosted legacy schema",
+      "text": "Read-only SSM inspection on the deployed PostgreSQL backend returned no missing app tables, no column differences from the deployed pre-MU-02 ORM, no Alembic revision, the expected app owner/name uniqueness and user_id unique index, and the separate pgvector table. User requested deploy-safe main merges: the new image must validate and upgrade this legacy baseline before startup.",
+      "source": "Production SSM read-only schema inspection",
+      "tags": [],
+      "recorded_at": "2026-12-24T13:10:25.666Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-5ecf7860",
+      "title": "Stage pre-merge CI proof",
+      "text": "The Windows PostgreSQL gate was interrupted at Python import by WinError 1450 (insufficient system resources), before test execution. The new branch CI runs the PostgreSQL matrix and browser tests on GitHub-hosted runners before merge. Do not treat the local failed collection as a test pass.",
+      "source": ".genesis/evidence/MU-02-schema-f3b1bee3-ec44-48ad-b562-71df1816687d.json",
+      "tags": [],
+      "recorded_at": "2026-12-24T13:15:51.762Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -123,11 +151,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/MU-02-schema-a02530b9-c84d-4a82-9393-c089c8ccec14.json",
-            "hash": "80d850c7d92fd5ff82486097c344aad2bb416b4d156872d6da9ff2d8481b3025",
-            "source_hash": "07cf535ae05c00a5caf0a4794708e7b936286333af479c63b142e4b6005ad51f",
+            "path": ".genesis/evidence/MU-02-schema-b624be5a-cdb1-496c-b673-7ccc147754ab.json",
+            "hash": "b8c6ec5d1fc1b5a31c6a987cbe3603a1ff8464d2a9e7d103d85b04c93ece0239",
+            "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
             "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
-            "observed_at": "2026-12-24T13:04:45.672Z"
+            "observed_at": "2026-12-24T13:16:01.617Z"
           }
         },
         {
@@ -137,11 +165,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/MU-02-regression-34f585f1-1c65-442d-b920-61403e223703.json",
-            "hash": "314c6d8a0d31fb70770358bbd76a53de0553c658f491104ecd7310b3103f76bf",
-            "source_hash": "07cf535ae05c00a5caf0a4794708e7b936286333af479c63b142e4b6005ad51f",
+            "path": ".genesis/evidence/MU-02-regression-05032049-524d-495a-aefb-11867f3e4d81.json",
+            "hash": "047f6c321c4d242ed4ca2b89fb7071713b5ad85d63b3c01e81a954c36eb939ce",
+            "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
             "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
-            "observed_at": "2026-12-24T13:05:19.970Z"
+            "observed_at": "2026-12-24T13:16:33.848Z"
           }
         },
         {
@@ -153,13 +181,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Review the dedicated MU-02 draft pull request and CI evidence, then explicitly approve the independent-review gate before starting MU-03.",
-      "blocker": "High-risk independent human review pending; both executable Genesis gates passed, and PostgreSQL regression passed.",
+      "next_action": "Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks.",
+      "blocker": "Local migration and regression gates passed, but GitHub branch PostgreSQL/browser checks and high-risk independent human review are pending.",
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-24T12:38:20.881Z",
-      "updated_at": "2026-12-24T13:05:34.312Z",
+      "updated_at": "2026-12-24T13:18:21.105Z",
       "base_manifest": {
         ".github/workflows/backend-ci.yml": "02644b1684d3223bc1c035439c5de8466599fa0e2db90d6499d58e19723152eb",
         ".gitignore": "9343c033c5c95bdac7eba96748556a97ccde5dc524adcd3b1b3f94d467041825",
@@ -402,6 +430,15 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "b16b2733-8787-4703-8729-54b9ac40bcf5",
+      "at": "2026-12-24T13:10:23.372Z",
+      "action": "resume",
+      "task": "MU-02",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -500,6 +537,126 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-24T13:05:19.970Z"
+    },
+    {
+      "id": "53364d92-90ff-4774-aa4f-d2f04801040d",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 18076,
+      "child_pid": 31588,
+      "started_at": "2026-12-24T13:11:54.583Z",
+      "status": "passed",
+      "before_hash": "78c2fbf206c82e1eee8da84c939952e4c954aabcbe46155ae7eb3bb2c7774eeb",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T13:12:02.520Z"
+    },
+    {
+      "id": "e8adab5d-c539-4939-9bac-a21f3b89a49e",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 18076,
+      "child_pid": 19120,
+      "started_at": "2026-12-24T13:12:04.226Z",
+      "status": "passed",
+      "before_hash": "78c2fbf206c82e1eee8da84c939952e4c954aabcbe46155ae7eb3bb2c7774eeb",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T13:12:26.353Z"
+    },
+    {
+      "id": "f3b1bee3-ec44-48ad-b562-71df1816687d",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 36944,
+      "child_pid": 25540,
+      "started_at": "2026-12-24T13:14:22.478Z",
+      "status": "failed",
+      "before_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": "command-failed",
+      "ended_at": "2026-12-24T13:14:36.519Z"
+    },
+    {
+      "id": "b624be5a-cdb1-496c-b673-7ccc147754ab",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q tests/test_multi_user_schema.py",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 16116,
+      "child_pid": 40112,
+      "started_at": "2026-12-24T13:15:53.155Z",
+      "status": "passed",
+      "before_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T13:16:01.617Z"
+    },
+    {
+      "id": "05032049-524d-495a-aefb-11867f3e4d81",
+      "task": "MU-02",
+      "kind": "gate",
+      "command": "cd api && python -m pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 16116,
+      "child_pid": 37576,
+      "started_at": "2026-12-24T13:16:03.492Z",
+      "status": "passed",
+      "before_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a",
+      "config_hash": "c48f76ffcd59e8fc702af8d4513568de7de6b3ca733b29184ddcc52216dcf327",
+      "environment": {
+        "node": "v24.16.0",
+        "platform": "win32",
+        "arch": "x64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-24T13:16:33.848Z"
     }
   ],
   "authorizations": [],
@@ -567,14 +724,14 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-24T13:05:36.585Z",
+    "at": "2026-12-24T13:18:23.882Z",
     "revision": {
-      "commit": "a0d56912b2ba7ea4277ce69c52c1c10cc11d1cef",
+      "commit": "f1bce5e307963f15a81b8c3c1312fc2ed69a792f",
       "dirty": true,
-      "source_hash": "07cf535ae05c00a5caf0a4794708e7b936286333af479c63b142e4b6005ad51f"
+      "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a"
     },
     "active_task": "MU-02",
-    "next_action": "Review the dedicated MU-02 draft pull request and CI evidence, then explicitly approve the independent-review gate before starting MU-03."
+    "next_action": "Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks."
   },
   "legacy": null
 }

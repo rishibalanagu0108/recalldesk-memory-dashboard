@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from app.models import ApiKey, App, Memory, User
+from app.schema import upgrade_database
 
 LEGACY_REVISION = "afd00efbd06b"
 ISSUER = "https://session.firebase.google.com/recalldesk-test"
@@ -132,3 +133,34 @@ def test_fresh_schema_enforces_identity_and_agent_key_constraints(migration_data
 
         assert db.query(User).count() == 2
         assert db.query(ApiKey).count() == 1
+
+
+def test_startup_upgrades_unversioned_legacy_database(migration_database):
+    engine, config = migration_database
+    command.upgrade(config, LEGACY_REVISION)
+    user_id, app_id, memory_id = seed_legacy_memory(engine)
+    with engine.begin() as connection:
+        connection.execute(sa.text("DROP TABLE alembic_version"))
+
+    # Match application engine settings for the SQLite batch migration.
+    migration_engine = sa.create_engine(engine.url)
+    try:
+        upgrade_database(migration_engine)
+        upgrade_database(migration_engine)
+    finally:
+        migration_engine.dispose()
+
+    with Session(engine) as db:
+        assert db.get(User, user_id).auth_subject is None
+        assert db.get(App, app_id).owner_id == user_id
+        assert db.get(Memory, memory_id).content == "Existing demo memory"
+        assert db.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "multi_user_identity"
+
+
+def test_startup_rejects_partial_unversioned_schema(migration_database):
+    engine, _ = migration_database
+    with engine.begin() as connection:
+        connection.execute(sa.text("CREATE TABLE users (id VARCHAR(36) PRIMARY KEY)"))
+    with pytest.raises(RuntimeError, match="does not match"):
+        upgrade_database(engine)
+    assert "api_keys" not in sa.inspect(engine).get_table_names()

@@ -5,8 +5,8 @@
 - objective: Define the project objective.
 - phase/status: build/blocked
 - active task: MU-02 — Add the additive multi-user identity and agent API key storage schema, with a tested Alembic migration for existing and fresh databases.
-- blocker: High-risk independent human review pending; both executable Genesis gates passed, and PostgreSQL regression passed.
-- next action: Review the dedicated MU-02 draft pull request and CI evidence, then explicitly approve the independent-review gate before starting MU-03.
+- blocker: Local migration and regression gates passed, but GitHub branch PostgreSQL/browser checks and high-risk independent human review are pending.
+- next action: Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks.
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
 - gates: schema:pass, regression:pass, independent-review:pending
 - recent failures: none
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 62ccb54bc34bd7139614a21d87bc196d810b3120e66015ec868369af6125df34. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: e74d6c59ef796d06bf3f70b7fda3d9cb02dba61e5d0e234acbb191b76f9367a0. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-a6b70e1f: Stage branch CI and production-safe migrations
+- KNOWLEDGE-f138ca39: Verified hosted legacy schema
 - KNOWLEDGE-71dfc200: MU-02 PostgreSQL verification
-- KNOWLEDGE-a74cfaa5: Existing schema baseline
-- KNOWLEDGE-908c75f1: Alembic PostgreSQL driver compatibility
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

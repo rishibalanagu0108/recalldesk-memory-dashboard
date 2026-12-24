@@ -121,7 +121,7 @@ Each package receives its specific file scope, executable proof and review gate 
 
 ### MU-02 migration handoff
 
-The identity columns and API key table are additive, and the migration preserves existing users without linking them to a new identity provider. It supports installation from a fresh Alembic history and upgrades from the checked-in legacy revision. The hosted API currently initializes its tables using SQLAlchemy `create_all()`, so a versioned production schema cannot be assumed. Inspect the hosted schema and Alembic revision during the cutover. If unversioned, verify that its schema matches the legacy baseline before any explicit stamp and migration. Apply the migration before activating the new backend code. This branch must remain in development until that production migration sequence is ready.
+The identity columns and API key table are additive, and the migration preserves existing users without linking them to a new identity provider. It supports installation from a fresh Alembic history and upgrades from the checked-in legacy revision. Read-only production inspection confirmed an unversioned legacy database with matching tables and columns. The backend now validates the legacy schema, stamps the verified baseline, and runs Alembic before serving requests. PostgreSQL uses a transaction-scoped advisory lock to serialize migrations. The old private-reviewer backend remains compatible with the additive schema if the deployment rolls back. Each stage branch runs CI before merge, with deployment enabled only on the main branch.
 
 ## 7. Release acceptance criteria
 

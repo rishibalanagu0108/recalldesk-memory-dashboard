@@ -3,10 +3,11 @@ import os
 from uuid import uuid4
 
 from app.config import DEFAULT_APP_ID, USER_ID
-from app.database import Base, SessionLocal, engine
+from app.database import SessionLocal, engine
 from app.hosting import configure_hosting
 from app.mcp_server import setup_mcp_server
 from app.models import App, User
+from app.schema import upgrade_database
 from app.routers import apps_router, backup_router, config_router, memories_router, stats_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,8 +38,8 @@ if os.getenv("RECALLDESK_VECTOR_STORE") == "pgvector":
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
 
-# Create all tables
-Base.metadata.create_all(bind=engine)
+# Upgrade the database before loading application records.
+upgrade_database(engine)
 
 # Check for USER_ID and create default user if needed
 def create_default_user():

@@ -2,7 +2,7 @@ name: Backend CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/**']
     paths:
       - 'api/**'
       - 'ui/**'
@@ -23,7 +23,7 @@ env:
   EC2_INSTANCE_ID: i-021c9f8b99a11c934
 
 concurrency:
-  group: recalldesk-${{ github.event_name == 'pull_request' && github.ref || 'backend-production' }}
+  group: recalldesk-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

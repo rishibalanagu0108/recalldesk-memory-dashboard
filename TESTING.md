@@ -118,6 +118,6 @@ Pop-Location
 
 ## CI handoff
 
-Backend and browser checks run on pull requests and main-branch changes under `api/` or `ui/`. AWS deployment requires successful checks and runs only for backend/workflow changes on `main` or manual runs on `main`. The exact ARM64 container that passes its test run is published. Production AWS authentication occurs afterward. The existing rollback remains in place.
+Backend and browser checks run on pull requests and pushes to `main` or `codex/**` branches under `api/` or `ui/`. AWS deployment requires successful checks and runs only for backend/workflow changes on `main` or manual runs on `main`. The exact ARM64 container that passes its test run is published. Production AWS authentication occurs afterward. The existing rollback remains in place.
 
 Vercel deploys independently. GitHub branch protection and Vercel deployment policies live outside this workflow. For an enforced frontend release gate, make the CI checks required on `main` and configure Vercel to deploy the protected production branch.
