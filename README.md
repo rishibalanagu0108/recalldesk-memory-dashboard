@@ -2,11 +2,39 @@
 
 A dashboard and MCP service for browsing and managing memories shared by connected assistants. RecallDesk lets reviewers add synthetic memories, browse them in the dashboard, and retrieve relevant memories through an authenticated MCP client.
 
-[Live demo](https://recalldesk-memory-dashboard.vercel.app/) · Reviewer sign-in required
+[Live demo](https://recalldesk-memory-dashboard.vercel.app/) · Reviewer sign-in required · [Backend health](https://recalldesk-api.duckdns.org/healthz)
 
 The Next.js dashboard lives in ui and the FastAPI/MCP service lives in api. Use synthetic memories in portfolio previews.
 
-The hosted setup uses Vercel for the dashboard, Render Free for the FastAPI/MCP service, Neon Free for PostgreSQL and pgvector, and Gemini Free Tier for memory processing. See [HOSTING.md](HOSTING.md) for configuration and verification.
+The hosted setup uses Vercel for the Next.js dashboard and AWS EC2 for the Dockerized FastAPI/MCP service. Caddy provides HTTPS for the DuckDNS backend hostname. Neon PostgreSQL stores app records and pgvector embeddings, and Google Gemini provides memory processing and embeddings.
+
+```mermaid
+flowchart LR
+    Browser[Reviewer browser] --> Vercel["Vercel: Next.js dashboard"]
+    MCP[MCP clients] --> Caddy
+    Vercel -->|HTTPS| Caddy["DuckDNS + Caddy on EC2"]
+    Caddy --> API["FastAPI + MCP container"]
+    API --> Neon["Neon PostgreSQL + pgvector"]
+    API --> Gemini["Google Gemini"]
+```
+
+## Backend CI/CD
+
+The [GitHub Actions workflow](.github/workflows/backend-ci.yml) automatically builds and publishes an immutable ARM64 Docker image to Amazon ECR when backend code changes on `main`. It then uses AWS Systems Manager to deploy that image to EC2. The [deployment script](deploy/ec2/deploy.sh) checks the new container's health and restores the previous container if deployment fails.
+
+```mermaid
+flowchart LR
+    GitHub[Push to main] --> Actions[GitHub Actions]
+    Actions -->|Build and push| ECR[Amazon ECR]
+    Actions -->|Deploy image tag| SSM[AWS Systems Manager]
+    SSM --> EC2[EC2]
+    ECR -->|Pull image| EC2
+    EC2 --> Health{Health check}
+    Health -->|Pass| Ready[Deployment complete]
+    Health -->|Fail| Rollback[Restore previous container]
+```
+
+GitHub Actions authenticates to AWS through OIDC, and EC2 uses its own IAM role to pull images. Vercel handles frontend deployments independently. See [HOSTING.md](HOSTING.md) for the infrastructure, environment variables and deployment verification.
 
 The demo exposes five authenticated MCP tools. The hosted smoke test saved a synthetic memory from the dashboard, confirmed it after refresh, and retrieved it through both MCP listing and semantic search.
 

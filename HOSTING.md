@@ -1,12 +1,140 @@
 # Host RecallDesk
 
-Deploy the Next.js dashboard to Vercel and the FastAPI/MCP service to a Docker host. Use a dedicated demo database and synthetic memories. The dashboard uses separate reviewer credentials and forwards requests to the backend with a server-side token. MCP clients connect directly to the backend over HTTPS with that token.
+Deploy the Next.js dashboard to Vercel and the FastAPI/MCP service to AWS EC2 using Docker. Use a dedicated demo database and synthetic memories. The dashboard uses separate reviewer credentials and forwards requests to the backend with a server-side token. MCP clients connect directly to the backend over HTTPS with that token.
 
-## Backend and storage on free plans
+## Hosted architecture
 
-1. Create a dedicated Neon Free PostgreSQL project. Use its direct connection URL with TLS as the Render `DATABASE_URL`. PostgreSQL holds both the app records and the pgvector index. Neon retains storage when compute goes idle. [Neon Free plan](https://neon.com/pricing) · [pgvector on Neon](https://neon.com/docs/extensions/pgvector)
-2. Create a Render Blueprint from this repository's [render.yaml](render.yaml). It provisions a Free Docker web service in Singapore. In the Blueprint form, supply `DATABASE_URL` and `GOOGLE_API_KEY` (a Google AI Studio Free Tier key). Render generates `RECALLDESK_API_TOKEN`. The blueprint uses Gemini 3.5 Flash-Lite for memory extraction and Gemini Embedding 2 for 768-dimensional vectors in Neon. Provider free-tier quotas apply. [Render Free limits](https://render.com/docs/free) · [Blueprints](https://render.com/docs/infrastructure-as-code) · [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing)
-3. After deploy, use the API's Render HTTPS origin and generated API token in the Vercel settings below. If the backend has spun down, open its `/healthz` endpoint first and wait for it to wake before opening the dashboard or connecting an MCP client.
+| Component | Configuration |
+| --- | --- |
+| Dashboard | [Vercel production deployment](https://recalldesk-memory-dashboard.vercel.app/) |
+| Backend | Amazon EC2 `t4g.small`, Ubuntu 24.04 LTS, ARM64, 20 GiB gp3 in `ap-southeast-1` (Singapore) |
+| HTTPS | [DuckDNS backend domain](https://recalldesk-api.duckdns.org/healthz) with Caddy |
+| Container registry | Private Amazon ECR repository `recalldesk-api`, immutable tags, Singapore |
+| Deployment | GitHub Actions and AWS Systems Manager Run Command |
+| Database and vector index | Neon PostgreSQL with pgvector |
+| Memory models | Gemini 3.5 Flash-Lite and Gemini Embedding 2, 768-dimensional vectors |
+
+AWS compute, storage, public IP and registry usage are billed according to the account's applicable pricing and credits. Neon and Gemini provider quotas apply. [AWS Free Tier](https://aws.amazon.com/free/) · [ECR pricing](https://aws.amazon.com/ecr/pricing/) · [Neon pricing](https://neon.com/pricing) · [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing)
+
+## Initial EC2 backend setup
+
+1. Create a dedicated Neon PostgreSQL project. Use its direct connection URL with TLS as `DATABASE_URL`. PostgreSQL stores the app records and pgvector index. [pgvector on Neon](https://neon.com/docs/extensions/pgvector)
+2. Launch the ARM64 Ubuntu EC2 instance and configure its security group to allow SSH (port 22) from the administrator's IP address and public HTTP/HTTPS (ports 80 and 443). Install [Docker Engine](https://docs.docker.com/engine/install/ubuntu/) and [Caddy](https://caddyserver.com/docs/install).
+3. On EC2, clone the repository and create `/home/ubuntu/recalldesk-secrets/backend.env` with the environment variables below. Set permissions to `700` on the directory and `600` on the environment file. Keep the credentials outside the Docker build context and Git.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon direct PostgreSQL connection URI with TLS, without surrounding quotes |
+| `GOOGLE_API_KEY` | Google AI Studio API key |
+| `RECALLDESK_API_TOKEN` | Random secret of at least 32 characters |
+| `RECALLDESK_VECTOR_STORE` | `pgvector` |
+| `RECALLDESK_REQUIRE_AUTH` | `1` |
+| `RECALLDESK_USER_ID` | `portfolio-demo` |
+| `LLM_PROVIDER` | `gemini` |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` |
+| `EMBEDDER_PROVIDER` | `gemini` |
+| `EMBEDDER_MODEL` | `gemini-embedding-2` |
+
+Build and start the initial container from the repository root.
+
+```bash
+sudo docker build -t recalldesk-api:1.0 ./api
+sudo docker run -d \
+  --name recalldesk-api \
+  --restart unless-stopped \
+  --env-file /home/ubuntu/recalldesk-secrets/backend.env \
+  -p 127.0.0.1:8765:8765 \
+  recalldesk-api:1.0
+
+curl --fail http://127.0.0.1:8765/healthz
+```
+
+The backend listens on EC2's loopback interface. Point the `recalldesk-api.duckdns.org` record to the EC2 public IPv4 address. Update that record if the instance's public IP changes after a stop and start.
+
+Set `/etc/caddy/Caddyfile` to the following configuration.
+
+```caddyfile
+recalldesk-api.duckdns.org {
+    reverse_proxy 127.0.0.1:8765
+}
+```
+
+Validate and reload Caddy, then test the public endpoint.
+
+```bash
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+curl --fail https://recalldesk-api.duckdns.org/healthz
+```
+
+Caddy automatically obtains and renews the HTTPS certificate. [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https)
+
+## Amazon ECR and AWS deployment permissions
+
+Create a private ECR repository named `recalldesk-api` in Singapore with immutable image tags and AES-256 encryption. Configure the following IAM identities for the deployment pipeline.
+
+| IAM identity | Access |
+| --- | --- |
+| `recalldesk-github-actions` | GitHub OIDC trust scoped to the RecallDesk repository's `main` branch, permission to publish images to the ECR repository, and permission to invoke the RecallDesk SSM document on the selected EC2 instance and read command results |
+| `recalldesk-ec2-role` | EC2 service trust, `AmazonSSMManagedInstanceCore`, and the `RecallDeskECRPull` inline policy for authentication and image pulls from the RecallDesk ECR repository |
+
+The trust provider is `token.actions.githubusercontent.com` with audience `sts.amazonaws.com`. GitHub Actions assumes its role through OIDC using the `AWS_ROLE_ARN` GitHub repository variable. Attach the EC2 role's instance profile to the running instance. [GitHub OIDC for AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) · [EC2 instance profiles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html)
+
+Install the AWS CLI on EC2 and confirm that the SSM Agent is running. The instance must appear as **Online** in Systems Manager in the Singapore region.
+
+```bash
+sudo snap install aws-cli --classic
+sudo snap start amazon-ssm-agent
+```
+
+Install the [deployment script](deploy/ec2/deploy.sh) on EC2 from the repository root as a root-owned executable.
+
+```bash
+sudo install -o root -g root -m 0755 deploy/ec2/deploy.sh /usr/local/sbin/recalldesk-deploy
+```
+
+From an authenticated administrator's terminal at the repository root, create the dedicated SSM document and attach its scoped permissions to the GitHub Actions role.
+
+```bash
+aws ssm create-document \
+  --region ap-southeast-1 \
+  --name RecallDeskDeployBackend \
+  --document-type Command \
+  --document-format JSON \
+  --target-type /AWS::EC2::Instance \
+  --content file://deploy/ec2/ssm-document.json
+
+aws iam put-role-policy \
+  --role-name recalldesk-github-actions \
+  --policy-name RecallDeskSSMDeploy \
+  --policy-document file://deploy/ec2/github-deploy-policy.json
+```
+
+The checked-in workflow, deployment script and IAM policy target the existing RecallDesk AWS account, ECR repository and EC2 instance. Adjust those resource identifiers when provisioning a different environment.
+
+## Automated backend CI/CD
+
+The [Backend CI/CD workflow](.github/workflows/backend-ci.yml) runs when `api/**` or the workflow file changes on `main`. It can also be started manually from the GitHub Actions tab on `main`.
+
+```mermaid
+flowchart TD
+    Push[Push backend code to main] --> Checkout[Checkout repository]
+    Checkout --> OIDC[Assume GitHub Actions IAM role]
+    OIDC --> Build[Build ARM64 image]
+    Build --> ECR[Push immutable image tag to ECR]
+    ECR --> SSM[Trigger dedicated SSM deployment command]
+    SSM --> Pull[EC2 authenticates and pulls image]
+    Pull --> Replace[Replace backend container]
+    Replace --> Check{Health endpoint responds}
+    Check -->|Yes| Success[Deployment succeeds]
+    Check -->|No| Restore[Restore previous container and fail workflow]
+```
+
+The workflow uses the `ubuntu-24.04-arm` runner and tags each image with the Git commit SHA, GitHub run ID and run attempt. This keeps image tags unique with ECR tag immutability enabled.
+
+The SSM document accepts only a valid workflow image tag. The deployment script fetches temporary ECR credentials through the EC2 role, pulls the ARM64 image, preserves the previous container during deployment, and checks `/healthz` before removing the old container. The workflow waits for the SSM command result and fails if the deployment is unsuccessful. A lock and workflow concurrency group serialize deployments.
+
+The backend environment file is reused on every deployment. When modifying the deployment script or SSM document, update the installed EC2 script or active SSM document as part of the change.
 
 ## Backend and storage on another Docker host
 
@@ -32,16 +160,18 @@ Import this GitHub repository and select `ui` as the root directory. Use the Nex
 | --- | --- |
 | RECALLDESK_HOSTED | 1 |
 | RECALLDESK_DASHBOARD_CREDENTIALS | A reviewer username and a strong password joined by a colon, using ASCII characters |
-| RECALLDESK_BACKEND_ORIGIN | The API service’s HTTPS origin with no path |
+| RECALLDESK_BACKEND_ORIGIN | `https://recalldesk-api.duckdns.org` |
 | RECALLDESK_API_TOKEN | The same token as the API service, saved as a server-only secret |
 | NEXT_PUBLIC_API_URL | /backend |
-| NEXT_PUBLIC_MCP_ORIGIN | The API service’s public HTTPS origin |
+| NEXT_PUBLIC_MCP_ORIGIN | `https://recalldesk-api.duckdns.org` |
 | NEXT_PUBLIC_USER_ID | portfolio-demo |
 
-The live dashboard prompts for reviewer credentials. Share those credentials separately with the intended reviewer. The API token is for service-to-service access and MCP clients.
+The live dashboard prompts for reviewer credentials. Share those credentials separately with the intended reviewer. Store the dashboard credentials and API token as sensitive production environment variables. The API token is for service-to-service access and MCP clients. Redeploy Vercel after changing its environment variables.
 
 ## Verify before sharing the live URL
 
 1. Confirm the API health endpoint responds successfully and anonymous API and MCP requests return 401.
 2. Open the Vercel URL in a private browser session. Sign in, add a synthetic memory, and verify that it survives refreshing the dashboard and redeploying the backend.
 3. Connect an MCP client using Streamable HTTP at `/mcp/openmemory/http/portfolio-demo` and the bearer token. Verify that the client can list and search memories saved via the dashboard.
+4. Check the latest [GitHub Actions run](https://github.com/rishibalanagu0108/recalldesk-memory-dashboard/actions). Verify that its image tag is present in ECR and that the SSM deployment step succeeded.
+5. On EC2, run `sudo docker ps` and confirm the running `recalldesk-api` container uses that same ECR image tag. Check `https://recalldesk-api.duckdns.org/healthz` again after deployment.
