@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-24T12:36:47.041Z",
-    "updated_at": "2026-12-24T13:18:24.241Z"
+    "updated_at": "2026-12-24T16:13:19.355Z"
   },
   "policy": {
     "ponytail": "full",
@@ -26,8 +26,8 @@
     "phase": "build",
     "status": "blocked",
     "active_task": "MU-02",
-    "blocker": "Local migration and regression gates passed, but GitHub branch PostgreSQL/browser checks and high-risk independent human review are pending.",
-    "next_action": "Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks."
+    "blocker": "All task-branch CI jobs passed. Pending Neon testing-branch authorization, migration rehearsal, and independent human review.",
+    "next_action": "Connect the existing Neon project, create an isolated testing branch, verify MU-02 migration and preserve the test data, then review and complete the task before MU-03. Keep main unchanged until the full feature is ready."
   },
   "commands": {
     "baseline": {
@@ -77,6 +77,16 @@
       "recorded_at": "2026-12-24T13:13:03.815Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-de78288e",
+      "title": "Integrate all multi-user stages before production release",
+      "text": "User requests one development integration branch, with each tested substage committed and pushed to it or a dedicated task branch. Keep main and production unchanged until the full multi-user feature and staging verification pass, then merge in one controlled release.",
+      "status": "accepted",
+      "source": "User release strategy confirmation",
+      "recorded_at": "2026-12-24T16:11:55.131Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -123,6 +133,15 @@
       "source": ".genesis/evidence/MU-02-schema-f3b1bee3-ec44-48ad-b562-71df1816687d.json",
       "tags": [],
       "recorded_at": "2026-12-24T13:15:51.762Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-8727e6f4",
+      "title": "MU-02 remote branch checks",
+      "text": "GitHub Actions run 51593192416 on task branch codex/mu-02-auth-schema at b173ab5 succeeded: SQLite, PostgreSQL/pgvector and browser checks passed; production deployment was correctly skipped. Owner requests Neon testing branch for migration rehearsal before complete feature cutover.",
+      "source": "https://github.com/rishibalanagu0108/recalldesk-memory-dashboard/actions/runs/51593192416",
+      "tags": [],
+      "recorded_at": "2026-12-24T16:11:59.938Z",
       "paths": []
     }
   ],
@@ -181,13 +200,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks.",
-      "blocker": "Local migration and regression gates passed, but GitHub branch PostgreSQL/browser checks and high-risk independent human review are pending.",
+      "next_action": "Connect the existing Neon project, create an isolated testing branch, verify MU-02 migration and preserve the test data, then review and complete the task before MU-03. Keep main unchanged until the full feature is ready.",
+      "blocker": "All task-branch CI jobs passed. Pending Neon testing-branch authorization, migration rehearsal, and independent human review.",
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-24T12:38:20.881Z",
-      "updated_at": "2026-12-24T13:18:21.105Z",
+      "updated_at": "2026-12-24T16:13:13.279Z",
       "base_manifest": {
         ".github/workflows/backend-ci.yml": "02644b1684d3223bc1c035439c5de8466599fa0e2db90d6499d58e19723152eb",
         ".gitignore": "9343c033c5c95bdac7eba96748556a97ccde5dc524adcd3b1b3f94d467041825",
@@ -434,6 +453,15 @@
     {
       "id": "b16b2733-8787-4703-8729-54b9ac40bcf5",
       "at": "2026-12-24T13:10:23.372Z",
+      "action": "resume",
+      "task": "MU-02",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "b23547c5-fd04-43a3-b917-68fd6ba930d0",
+      "at": "2026-12-24T16:13:09.370Z",
       "action": "resume",
       "task": "MU-02",
       "human": null,
@@ -724,14 +752,14 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-24T13:18:23.882Z",
+    "at": "2026-12-24T16:13:18.259Z",
     "revision": {
-      "commit": "f1bce5e307963f15a81b8c3c1312fc2ed69a792f",
+      "commit": "b173ab51d0167973348ff9e2113503ca79765a12",
       "dirty": true,
-      "source_hash": "390beefc2dba281aa801b089c94fb891215858a1c17f0a1f0800dd130be5fd8a"
+      "source_hash": "7fd2b3add6e8959f9a920b71274cbb0a58edab5bab88daa11cfc679542f19f8e"
     },
     "active_task": "MU-02",
-    "next_action": "Verify branch CI, review the production-safe additive migration, then merge into main only after review and successful checks."
+    "next_action": "Connect the existing Neon project, create an isolated testing branch, verify MU-02 migration and preserve the test data, then review and complete the task before MU-03. Keep main unchanged until the full feature is ready."
   },
   "legacy": null
 }

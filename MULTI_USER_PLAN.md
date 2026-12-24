@@ -117,11 +117,11 @@ flowchart LR
     G --> H[MU-08 Cutover]
 ```
 
-Each package receives its specific file scope, executable proof and review gate in Genesis. Implementation is published on a dedicated development branch for each completed substage; the production branch is promoted only after the secure cutover has been separately approved.
+Each package receives its specific file scope, executable proof and review gate in Genesis. `codex/multi-user-auth` is the integration branch. Push tested substage commits there, using dedicated task branches when a separate review is useful. Keep `main` on the current private-reviewer release until the complete multi-user feature and staging checks have passed, then merge the integrated feature in one controlled release.
 
 ### MU-02 migration handoff
 
-The identity columns and API key table are additive, and the migration preserves existing users without linking them to a new identity provider. It supports installation from a fresh Alembic history and upgrades from the checked-in legacy revision. Read-only production inspection confirmed an unversioned legacy database with matching tables and columns. The backend now validates the legacy schema, stamps the verified baseline, and runs Alembic before serving requests. PostgreSQL uses a transaction-scoped advisory lock to serialize migrations. The old private-reviewer backend remains compatible with the additive schema if the deployment rolls back. Each stage branch runs CI before merge, with deployment enabled only on the main branch.
+The identity columns and API key table are additive, and the migration preserves existing users without linking them to a new identity provider. It supports installation from a fresh Alembic history and upgrades from the checked-in legacy revision. Read-only production inspection confirmed an unversioned legacy database with matching tables and columns. The backend now validates the legacy schema, stamps the verified baseline, and runs Alembic before serving requests. PostgreSQL uses a transaction-scoped advisory lock to serialize migrations. The old private-reviewer backend remains compatible with the additive schema if the deployment rolls back. GitHub Actions passed the SQLite, PostgreSQL/pgvector and browser checks for MU-02 at `b173ab5`; deployment was skipped. The next verification stage rehearses the migration against an isolated Neon `testing` branch before continuing on the integration branch.
 
 ## 7. Release acceptance criteria
 
@@ -139,7 +139,7 @@ The identity columns and API key table are additive, and the migration preserves
 
 ## 8. Cutover approach
 
-Use a development branch and a separate staging database with synthetic data. Verify schema history first, take a verified production backup before migration, and deploy additive schema changes before the authenticated code. Exercise the new flows in staging with distinct users. Cut over frontend and backend together, retire the shared production bearer token and Basic Auth before enabling public signup, and retain an intentional private demo pathway only if explicitly approved. A rollback after public accounts exist must preserve their isolation; use a secure maintenance mode or compatible secured release rather than reopening the legacy shared-token service.
+Use `codex/multi-user-auth` and an isolated Neon `testing` branch with synthetic data. Keep automated CI on disposable databases while using the Neon branch for production-like migration and integration rehearsals. Verify schema history first, take a verified production backup before migration, and apply the additive schema changes before the authenticated backend starts. Exercise the new flows in staging with distinct users. At the final release, merge the complete feature once and cut over frontend and backend together, retire the shared production bearer token and Basic Auth before enabling public signup, and retain an intentional private demo pathway only if explicitly approved. A rollback after public accounts exist must preserve their isolation; use a secure maintenance mode or compatible secured release rather than reopening the legacy shared-token service.
 
 ## 9. Decisions and external prerequisites
 
