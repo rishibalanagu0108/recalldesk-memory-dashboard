@@ -9,6 +9,8 @@ from fastapi_pagination import add_pagination
 
 from app.database import Base, SessionLocal, engine
 from app.hosting import configure_hosting
+from app.mcp_server import setup_mcp_server
+from app.routers.api_keys import router as api_keys_router
 from app.models import Config
 from app.routers import apps_router, backup_router, config_router, memories_router, stats_router
 from tests.support import install_firebase_service, install_memory_service
@@ -26,7 +28,8 @@ def accounts(monkeypatch):
     service = install_memory_service(monkeypatch.setattr)
     app = FastAPI()
     configure_hosting(app)
-    for router in (apps_router, backup_router, config_router, memories_router, stats_router):
+    setup_mcp_server(app)
+    for router in (apps_router, backup_router, config_router, memories_router, stats_router, api_keys_router):
         app.include_router(router)
     add_pagination(app)
     Base.metadata.drop_all(engine)

@@ -42,6 +42,7 @@ flowchart TD
 | Access controls and audit | Allow/deny, paused memories excluded, MCP access logs, user-scoped deletion | Integration |
 | Settings | Load, persist custom instructions, reset, dashboard navigation | Integration and browser |
 | Backup | ZIP and gzip content, restore original memory, reject malformed archive | Integration |
+| Agent key lifecycle and MCP | Owner-bound issuance, digest-only persistence, one-time secrets, rotation, expiry, revocation, paused agents, individual tool scopes, foreign vector rejection, and concurrent request isolation | `api/tests/test_agent_keys.py` |
 | MCP protocol | Initialization, tool discovery, schemas, invalid requests, request context and route registration | `api/tests/test_mcp_server.py` |
 | MCP memory tools | Add, search, list, delete by ID and delete all, dashboard-visible changes and permissions | Integration |
 | Hosted AI configuration | Gemini models, 768-dimensional embeddings and database configuration | `api/tests/test_vector_storage.py` |

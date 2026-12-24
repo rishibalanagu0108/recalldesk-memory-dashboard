@@ -24,14 +24,17 @@ import uuid
 import anyio
 
 from app.database import SessionLocal
-from app.models import Memory, MemoryAccessLog, MemoryState, MemoryStatusHistory
+from app.models import Config, Memory, MemoryAccessLog, MemoryState, MemoryStatusHistory
+from app.routers.api_keys import AgentIdentity, active_agent, authenticate_agent
+from app.routers.memories import require_owned_vector
 from app.utils.db import get_user_and_app
 from app.utils.memory import get_memory_client
 from app.utils.permissions import check_memory_access_permissions
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.routing import APIRouter
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.sse import SseServerTransport
 from mcp.server.streamable_http import StreamableHTTPServerTransport
 from starlette.responses import Response
@@ -55,6 +58,23 @@ def get_memory_client_safe():
 user_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("user_id")
 client_name_var: contextvars.ContextVar[str] = contextvars.ContextVar("client_name")
 
+agent_identity_var: contextvars.ContextVar[AgentIdentity | None] = contextvars.ContextVar("agent_identity", default=None)
+
+
+def tool_identity(db, permission: str):
+    """Revalidate the key and exact registered agent for each tool call."""
+    identity = agent_identity_var.get()
+    if identity is None:
+        return get_user_and_app(db, user_id=user_id_var.get(), app_id=client_name_var.get())
+    row = active_agent(db, identity.key_id)
+    if row is None:
+        raise ToolError("Agent credential is no longer active")
+    key, app, user = row
+    if app.id != identity.app_id or user.id != identity.owner_id or not getattr(key, permission):
+        raise ToolError("Agent permission denied")
+    return user, app
+
+
 # Create a router for MCP endpoints
 mcp_router = APIRouter(prefix="/mcp")
 
@@ -71,6 +91,10 @@ async def add_memories(text: str, infer: bool = True) -> str:
     if not client_name:
         return "Error: client_name not provided"
 
+    if agent_identity_var.get() is not None:
+        with SessionLocal() as db:
+            tool_identity(db, "can_write")
+
     # Get memory client safely
     memory_client = get_memory_client_safe()
     if not memory_client:
@@ -80,25 +104,44 @@ async def add_memories(text: str, infer: bool = True) -> str:
         db = SessionLocal()
         try:
             # Get or create user and app
-            user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
+            user, app = tool_identity(db, "can_write")
 
             # Check if app is active
             if not app.is_active:
                 return f"Error: App {app.name} is currently paused on OpenMemory. Cannot create new memories."
 
+            options = {}
+            if agent_identity_var.get() is not None:
+                key = active_agent(db, agent_identity_var.get().key_id)[0]
+                # Inference reads existing embeddings. Restrict it when the key cannot
+                # read the full namespace (including inactive or ACL-restricted data).
+                if not key.can_read or any(
+                    not check_memory_access_permissions(db, memory, app.id)
+                    for memory in db.query(Memory).filter_by(user_id=user.id)
+                ):
+                    infer = False
+                preferences = db.query(Config).filter_by(key=f"user:{user.id}").first()
+                if preferences and preferences.value.get("custom_instructions"):
+                    options["prompt"] = preferences.value["custom_instructions"]
             response = memory_client.add(text,
                                          user_id=uid,
                                          metadata={
                                             "source_app": "openmemory",
                                             "mcp_client": client_name,
                                          },
-                                         infer=infer)
+                                         infer=infer, **options)
 
             # Process the response and update database
             if isinstance(response, dict) and 'results' in response:
                 for result in response['results']:
                     memory_id = uuid.UUID(result['id'])
                     memory = db.query(Memory).filter(Memory.id == memory_id).first()
+                    if memory is not None and memory.user_id != user.id:
+                        raise ToolError("Memory ownership could not be verified")
+                    if agent_identity_var.get() is not None:
+                        if result['event'] != 'ADD' or memory is not None:
+                            raise ToolError("Unexpected memory service event")
+                        require_owned_vector(memory_client, memory_id, uid)
 
                     if result['event'] == 'ADD':
                         if not memory:
@@ -141,7 +184,11 @@ async def add_memories(text: str, infer: bool = True) -> str:
             return json.dumps(response)
         finally:
             db.close()
+    except ToolError:
+        raise
     except Exception as e:
+        if agent_identity_var.get() is not None:
+            raise ToolError("Memory operation failed") from None
         logging.exception(f"Error adding to memory: {e}")
         return f"Error adding to memory: {e}"
 
@@ -155,6 +202,10 @@ async def search_memory(query: str) -> str:
     if not client_name:
         return "Error: client_name not provided"
 
+    if agent_identity_var.get() is not None:
+        with SessionLocal() as db:
+            tool_identity(db, "can_read")
+
     # Get memory client safely
     memory_client = get_memory_client_safe()
     if not memory_client:
@@ -164,7 +215,7 @@ async def search_memory(query: str) -> str:
         db = SessionLocal()
         try:
             # Get or create user and app
-            user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
+            user, app = tool_identity(db, "can_read")
 
             # Get accessible memory IDs based on ACL
             user_memories = db.query(Memory).filter(Memory.user_id == user.id).all()
@@ -193,7 +244,7 @@ async def search_memory(query: str) -> str:
             for h in hits:
                 # All vector db search functions return OutputData class
                 id, score, payload = h.id, h.score, h.payload
-                if id is None or str(id) not in allowed:
+                if id is None or str(id) not in allowed or (agent_identity_var.get() is not None and payload.get("user_id") != uid):
                     continue
                 
                 results.append({
@@ -223,7 +274,11 @@ async def search_memory(query: str) -> str:
             return json.dumps({"results": results}, indent=2)
         finally:
             db.close()
+    except ToolError:
+        raise
     except Exception as e:
+        if agent_identity_var.get() is not None:
+            raise ToolError("Memory operation failed") from None
         logging.exception(e)
         return f"Error searching memory: {e}"
 
@@ -237,6 +292,10 @@ async def list_memories() -> str:
     if not client_name:
         return "Error: client_name not provided"
 
+    if agent_identity_var.get() is not None:
+        with SessionLocal() as db:
+            tool_identity(db, "can_read")
+
     # Get memory client safely
     memory_client = get_memory_client_safe()
     if not memory_client:
@@ -246,7 +305,7 @@ async def list_memories() -> str:
         db = SessionLocal()
         try:
             # Get or create user and app
-            user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
+            user, app = tool_identity(db, "can_read")
 
             # Get all memories
             memories = memory_client.get_all(filters={"user_id": uid})
@@ -259,7 +318,7 @@ async def list_memories() -> str:
                 for memory_data in memories['results']:
                     if 'id' in memory_data:
                         memory_id = uuid.UUID(memory_data['id'])
-                        if memory_id in accessible_memory_ids:
+                        if memory_id in accessible_memory_ids and (agent_identity_var.get() is None or memory_data.get("user_id") == uid):
                             # Create access log entry
                             access_log = MemoryAccessLog(
                                 memory_id=memory_id,
@@ -275,8 +334,8 @@ async def list_memories() -> str:
             else:
                 for memory in memories:
                     memory_id = uuid.UUID(memory['id'])
-                    memory_obj = db.query(Memory).filter(Memory.id == memory_id).first()
-                    if memory_obj and check_memory_access_permissions(db, memory_obj, app.id):
+                    memory_obj = db.query(Memory).filter(Memory.id == memory_id, Memory.user_id == user.id).first()
+                    if memory_obj and check_memory_access_permissions(db, memory_obj, app.id) and (agent_identity_var.get() is None or memory.get("user_id") == uid):
                         # Create access log entry
                         access_log = MemoryAccessLog(
                             memory_id=memory_id,
@@ -292,7 +351,11 @@ async def list_memories() -> str:
             return json.dumps(filtered_memories, indent=2)
         finally:
             db.close()
+    except ToolError:
+        raise
     except Exception as e:
+        if agent_identity_var.get() is not None:
+            raise ToolError("Memory operation failed") from None
         logging.exception(f"Error getting memories: {e}")
         return f"Error getting memories: {e}"
 
@@ -306,6 +369,10 @@ async def delete_memories(memory_ids: list[str]) -> str:
     if not client_name:
         return "Error: client_name not provided"
 
+    if agent_identity_var.get() is not None:
+        with SessionLocal() as db:
+            tool_identity(db, "can_delete")
+
     # Get memory client safely
     memory_client = get_memory_client_safe()
     if not memory_client:
@@ -315,7 +382,7 @@ async def delete_memories(memory_ids: list[str]) -> str:
         db = SessionLocal()
         try:
             # Get or create user and app
-            user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
+            user, app = tool_identity(db, "can_delete")
 
             # Convert string IDs to UUIDs and filter accessible ones
             requested_ids = [uuid.UUID(mid) for mid in memory_ids]
@@ -326,19 +393,29 @@ async def delete_memories(memory_ids: list[str]) -> str:
             ids_to_delete = [mid for mid in requested_ids if mid in accessible_memory_ids]
 
             if not ids_to_delete:
+                if agent_identity_var.get() is not None:
+                    raise ToolError("No accessible memories found with provided IDs")
                 return "Error: No accessible memories found with provided IDs"
+
+            if agent_identity_var.get() is not None:
+                if set(ids_to_delete) != set(requested_ids):
+                    raise ToolError("One or more memories are inaccessible")
+                for memory_id in ids_to_delete:
+                    require_owned_vector(memory_client, memory_id, uid)
 
             # Delete from vector store
             for memory_id in ids_to_delete:
                 try:
                     memory_client.delete(str(memory_id))
                 except Exception as delete_error:
+                    if agent_identity_var.get() is not None:
+                        raise ToolError("Vector deletion failed") from delete_error
                     logging.warning(f"Failed to delete memory {memory_id} from vector store: {delete_error}")
 
             # Update each memory's state and create history entries
             now = datetime.datetime.now(datetime.UTC)
             for memory_id in ids_to_delete:
-                memory = db.query(Memory).filter(Memory.id == memory_id).first()
+                memory = db.query(Memory).filter(Memory.id == memory_id, Memory.user_id == user.id).first()
                 if memory:
                     # Update memory state
                     memory.state = MemoryState.deleted
@@ -366,7 +443,11 @@ async def delete_memories(memory_ids: list[str]) -> str:
             return f"Successfully deleted {len(ids_to_delete)} memories"
         finally:
             db.close()
+    except ToolError:
+        raise
     except Exception as e:
+        if agent_identity_var.get() is not None:
+            raise ToolError("Memory operation failed") from None
         logging.exception(f"Error deleting memories: {e}")
         return f"Error deleting memories: {e}"
 
@@ -380,6 +461,10 @@ async def delete_all_memories() -> str:
     if not client_name:
         return "Error: client_name not provided"
 
+    if agent_identity_var.get() is not None:
+        with SessionLocal() as db:
+            tool_identity(db, "can_delete_all")
+
     # Get memory client safely
     memory_client = get_memory_client_safe()
     if not memory_client:
@@ -389,22 +474,28 @@ async def delete_all_memories() -> str:
         db = SessionLocal()
         try:
             # Get or create user and app
-            user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
+            user, app = tool_identity(db, "can_delete_all")
 
             user_memories = db.query(Memory).filter(Memory.user_id == user.id).all()
             accessible_memory_ids = [memory.id for memory in user_memories if check_memory_access_permissions(db, memory, app.id)]
+
+            if agent_identity_var.get() is not None:
+                for memory_id in accessible_memory_ids:
+                    require_owned_vector(memory_client, memory_id, uid)
 
             # delete the accessible memories only
             for memory_id in accessible_memory_ids:
                 try:
                     memory_client.delete(str(memory_id))
                 except Exception as delete_error:
+                    if agent_identity_var.get() is not None:
+                        raise ToolError("Vector deletion failed") from delete_error
                     logging.warning(f"Failed to delete memory {memory_id} from vector store: {delete_error}")
 
             # Update each memory's state and create history entries
             now = datetime.datetime.now(datetime.UTC)
             for memory_id in accessible_memory_ids:
-                memory = db.query(Memory).filter(Memory.id == memory_id).first()
+                memory = db.query(Memory).filter(Memory.id == memory_id, Memory.user_id == user.id).first()
                 # Update memory state
                 memory.state = MemoryState.deleted
                 memory.deleted_at = now
@@ -431,7 +522,11 @@ async def delete_all_memories() -> str:
             return "Successfully deleted all memories"
         finally:
             db.close()
+    except ToolError:
+        raise
     except Exception as e:
+        if agent_identity_var.get() is not None:
+            raise ToolError("Memory operation failed") from None
         logging.exception(f"Error deleting memories: {e}")
         return f"Error deleting memories: {e}"
 
@@ -499,6 +594,15 @@ async def handle_post_message(request: Request):
 
 @mcp_router.api_route("/{client_name}/http/{user_id}", methods=["POST", "GET", "DELETE"])
 async def handle_streamable_http(request: Request):
+    return await streamable_http(request)
+
+
+@mcp_router.api_route("/http", methods=["POST", "GET", "DELETE"])
+async def handle_agent_http(request: Request, identity: AgentIdentity = Depends(authenticate_agent)):
+    return await streamable_http(request, identity)
+
+
+async def streamable_http(request: Request, identity: AgentIdentity | None = None):
     """Handle Streamable HTTP connections for a specific user and client.
 
     Uses the Streamable HTTP transport (MCP spec 2025-03-26+) which replaces
@@ -510,10 +614,11 @@ async def handle_streamable_http(request: Request):
     to FastAPI — otherwise FastAPI would also try to send its own response,
     causing a "double-response" bug.
     """
-    uid = request.path_params.get("user_id")
+    uid = identity.namespace if identity else request.path_params.get("user_id")
     user_token = user_id_var.set(uid or "")
-    client_name = request.path_params.get("client_name")
+    client_name = identity.app_name if identity else request.path_params.get("client_name")
     client_token = client_name_var.set(client_name or "")
+    agent_token = agent_identity_var.set(identity)
 
     # Intercept the ASGI messages the transport sends so we can return them
     # as a single Response to FastAPI.  Without this, FastAPI would attempt to
@@ -557,17 +662,17 @@ async def handle_streamable_http(request: Request):
     finally:
         user_id_var.reset(user_token)
         client_name_var.reset(client_token)
+        agent_identity_var.reset(agent_token)
 
     if not response_started:
         return Response(status_code=500, content=b"Transport did not produce a response")
 
     # Header dict conversion is safe here: the MCP transport in stateless JSON
     # mode only emits single-valued headers (Content-Type, Content-Length).
-    return Response(
-        content=bytes(response_body),
-        status_code=response_status,
-        headers={k.decode(): v.decode() for k, v in response_headers},
-    )
+    headers = {k.decode(): v.decode() for k, v in response_headers}
+    if identity is not None:
+        headers["Cache-Control"] = "no-store"
+    return Response(content=bytes(response_body), status_code=response_status, headers=headers)
 
 
 def setup_mcp_server(app: FastAPI):

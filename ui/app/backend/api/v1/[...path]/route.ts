@@ -35,7 +35,7 @@ async function forward(request: Request, context: RouteContext) {
   const logout = firebase && route === "auth/logout" && request.method === "POST";
   const profile = firebase && route === "me" && request.method === "GET";
   const sessionMutation = sessionExchange || logout;
-  const resource = ["apps", "memories", "stats", "backup"].includes(path[0]) ||
+  const resource = ["apps", "memories", "stats", "backup", "api-keys"].includes(path[0]) ||
     ["config", "config/openmemory", "config/reset"].includes(route);
   if (firebase && !sessionMutation && !profile && !resource) {
     return new Response("Resource access is unavailable in Firebase identity mode.", { status: 403 });

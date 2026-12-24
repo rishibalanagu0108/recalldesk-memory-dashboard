@@ -17,7 +17,7 @@ class MemoryService:
         return {"results": [record]}
 
     def get_all(self, *, filters):
-        return {"results": [record for owner, record in self.records.values()
+        return {"results": [{**record, "user_id": owner} for owner, record in self.records.values()
                             if owner == filters["user_id"]]}
 
     def delete(self, memory_id):
@@ -42,7 +42,7 @@ class MemoryService:
     def search(self, *, query, vectors, top_k, filters):
         assert query == vectors
         return [SimpleNamespace(id=record["id"], score=1.0,
-                                payload={"data": record["memory"]})
+                                payload={"data": record["memory"], "user_id": record["user_id"]})
                 for record in self.get_all(filters=filters)["results"]][:top_k]
 
 

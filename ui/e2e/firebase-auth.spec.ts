@@ -36,6 +36,21 @@ test("Firebase mode exchanges a verified token, proxies the session, and blocks 
   expect((await ownMemories.json()).total).toBe(0);
   expect((await request.get(`${prefix}/config/mem0/llm`, { headers: { Cookie: cookie } })).status()).toBe(403);
 
+  const headers = { Origin: origin, Cookie: cookie };
+  const registered = await request.post(`${prefix}/apps`, { headers, data: { name: "browser agent" } });
+  expect(registered.status()).toBe(201);
+  const app = await registered.json();
+  const issued = await request.post(`${prefix}/api-keys`, { headers, data: { app_id: app.id, name: "browser key" } });
+  expect(issued.status()).toBe(201);
+  const key = await issued.json();
+  expect(key.secret).toMatch(/^rdk_/);
+  expect(issued.headers()["cache-control"]).toContain("no-store");
+  const listed = await request.get(`${prefix}/api-keys`, { headers: { Cookie: cookie } });
+  expect(listed.status()).toBe(200);
+  expect(await listed.text()).not.toContain(key.secret);
+  const revoked = await request.delete(`${prefix}/api-keys/${key.id}`, { headers });
+  expect(revoked.status()).toBe(200);
+
   const logout = await request.post(`${prefix}/auth/logout`, { headers: { Origin: origin, Cookie: cookie } });
   expect(logout.status()).toBe(200);
   expect(logout.headers()["set-cookie"]).toMatch(/max-age=0/i);

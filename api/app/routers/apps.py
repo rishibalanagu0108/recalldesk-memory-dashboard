@@ -1,11 +1,13 @@
 from typing import Optional
 from uuid import UUID
 
-from app.authentication import dashboard_user
+from app.authentication import dashboard_user, require_dashboard_user
 from app.database import get_db
 from app.models import App, Memory, MemoryAccessLog, MemoryState, User
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy import desc, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 router = APIRouter(prefix="/api/v1/apps", tags=["apps"])
@@ -242,3 +244,25 @@ async def update_app_details(
     app.is_active = is_active
     db.commit()
     return {"status": "success", "message": "Updated app details successfully"}
+
+
+class RegisterAppRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=128)
+    description: str | None = Field(default=None, max_length=1000)
+
+
+@router.post("/", status_code=201)
+def register_app(request: RegisterAppRequest, db: Session = Depends(get_db),
+                 principal: User = Depends(require_dashboard_user)):
+    name = request.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Agent name is required")
+    app = App(name=name, description=request.description, owner_id=principal.id)
+    db.add(app)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="An agent with this name already exists") from error
+    db.refresh(app)
+    return {"id": app.id, "name": app.name, "description": app.description, "is_active": app.is_active}

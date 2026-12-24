@@ -78,7 +78,7 @@ def configure_firebase(app: FastAPI):
 
 
 class FirebaseRouteGate:
-    """Expose the tenant-authorized dashboard routes while MCP remains closed."""
+    """Expose the tenant-authorized dashboard routes and the authenticated agent transport."""
 
     ALLOWED = {
         ("GET", "/healthz"),
@@ -94,10 +94,10 @@ class FirebaseRouteGate:
         path = scope.get("path", "").rstrip("/")
         dashboard_resource = (
             any(path == prefix or path.startswith(prefix + "/") for prefix in (
-                "/api/v1/apps", "/api/v1/memories", "/api/v1/stats", "/api/v1/backup"
+                "/api/v1/apps", "/api/v1/memories", "/api/v1/stats", "/api/v1/backup", "/api/v1/api-keys"
             )) or path in {"/api/v1/config", "/api/v1/config/openmemory", "/api/v1/config/reset"}
         )
-        if scope["type"] != "http" or (scope["method"], scope["path"]) in self.ALLOWED or dashboard_resource:
+        if scope["type"] != "http" or (scope["method"], scope["path"]) in self.ALLOWED or dashboard_resource or path == "/mcp/http":
             await self.app(scope, receive, send)
             return
         response = JSONResponse({"detail": "Resource access is unavailable in Firebase identity mode"},
@@ -163,6 +163,12 @@ def dashboard_user(request: Request, db: Session = Depends(get_db)) -> User | No
     if request.method not in {"GET", "HEAD"}:
         require_dashboard_origin(request)
     return provision_user(db, require_session(request))
+
+
+def require_dashboard_user(principal: User | None = Depends(dashboard_user)) -> User:
+    if principal is None:
+        raise HTTPException(status_code=403, detail="A personal dashboard session is required")
+    return principal
 
 
 def resolve_user(db: Session, principal: User | None, user_id: str | None) -> User:

@@ -131,6 +131,12 @@ The identity columns and API key table are additive, and the migration preserves
 
 Firebase dashboard resource requests now resolve the owner from a verified session and require the configured origin for mutations. The legacy user ID fields remain accepted for reviewer compatibility. Memory and app lookups, bulk operations, statistics, categories, logs and related memories apply owner checks. Vector mutations require a matching user namespace as well as relational ownership. Backup imports remap foreign IDs and ignore unmapped history or vector records. Personal instructions use per-user records in the existing configuration table and are passed to memory creation per request. Provider configuration remains available only in reviewer mode. MCP access in Firebase mode remains gated until MU-05.
 
+### MU-05 agent access handoff
+
+A verified dashboard session can register an agent with `POST /api/v1/apps/`, issue a named key with `POST /api/v1/api-keys/`, list metadata, revoke with `DELETE /api/v1/api-keys/{key_id}`, or rotate with `POST /api/v1/api-keys/{key_id}/rotate`. Key creation and rotation return the new secret once. Expiry accepts a future timezone-aware timestamp. The existing schema stores a SHA-256 digest of the high-entropy credential and tracks last use and revocation. Rotation retires the previous key atomically.
+
+Agents connect to `/mcp/http` with `Authorization: Bearer <secret>` using the stateless Streamable HTTP transport. The key resolves an existing owner and agent, and both the transport and individual tools verify the active credential. Read, write, targeted deletion and bulk deletion have independent permissions. Memory listing and search apply relational and vector namespace checks. Inference is disabled when an agent lacks permission to read its owner's existing memory context. Legacy identity-bearing MCP paths remain available in reviewer mode. The Firebase dashboard has no access to platform provider configuration; API key management is protected by dashboard sessions and same-origin mutation checks.
+
 ## 7. Release acceptance criteria
 
 | ID | Observable outcome |
