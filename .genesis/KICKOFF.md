@@ -5,8 +5,8 @@
 - objective: Define the project objective.
 - phase/status: build/blocked
 - active task: MU-02 — Add the additive multi-user identity and agent API key storage schema, with a tested Alembic migration for existing and fresh databases.
-- blocker: All task-branch CI jobs passed. Pending Neon testing-branch authorization, migration rehearsal, and independent human review.
-- next action: Connect the existing Neon project, create an isolated testing branch, verify MU-02 migration and preserve the test data, then review and complete the task before MU-03. Keep main unchanged until the full feature is ready.
+- blocker: Neon migration rehearsal and all GitHub task-branch CI jobs passed. Independent human review of the security-sensitive schema is pending.
+- next action: Review MU-02 changes and evidence, approve the Genesis independent-review gate, then begin MU-03 on codex/multi-user-auth. Do not merge to main before the complete feature is ready.
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
 - gates: schema:stale, regression:stale, independent-review:pending
 - recent failures: none
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 2a1f1b899e7114691c92411d343b4a45f7ca4aede64df721c987fbd200f2f961. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-de78288e: Integrate all multi-user stages before production release
+Context fingerprint: ed89137f59ddac9b69690f52a3648c5ffdffa3e3c5af6e5484ff304f709f2e81. Use --since only after receiving that full packet; kickoff is not the packet.
 - KNOWLEDGE-8727e6f4: MU-02 remote branch checks
-- KNOWLEDGE-71dfc200: MU-02 PostgreSQL verification
+- DECISION-de78288e: Integrate all multi-user stages before production release
+- KNOWLEDGE-7b4706a1: Neon testing branch migration rehearsal
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
