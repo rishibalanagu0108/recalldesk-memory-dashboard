@@ -1,4 +1,4 @@
-name: Backend CI
+name: Backend CI/CD
 
 on:
   push:
@@ -15,10 +15,16 @@ permissions:
 env:
   AWS_REGION: ap-southeast-1
   ECR_REPOSITORY: recalldesk-api
+  EC2_INSTANCE_ID: i-021c9f8b99a11c934
+
+concurrency:
+  group: recalldesk-backend-production
+  cancel-in-progress: false
 
 jobs:
   build-and-push:
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -35,6 +41,7 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Build and push image
+        id: image
         env:
           REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
@@ -43,3 +50,43 @@ jobs:
 
           docker build -t "$IMAGE" ./api
           docker push "$IMAGE"
+          echo "tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy on EC2 and verify health
+        env:
+          IMAGE_TAG: ${{ steps.image.outputs.tag }}
+        run: |
+          COMMAND_ID=$(aws ssm send-command \
+            --region "$AWS_REGION" \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name RecallDeskDeployBackend \
+            --parameters "ImageTag=$IMAGE_TAG" \
+            --timeout-seconds 600 \
+            --query Command.CommandId \
+            --output text)
+
+          echo "Deployment command: $COMMAND_ID"
+
+          for attempt in {1..150}; do
+            if STATUS=$(aws ssm get-command-invocation \
+              --region "$AWS_REGION" \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$EC2_INSTANCE_ID" \
+              --query Status --output text 2>/dev/null); then
+              case "$STATUS" in
+                Success|Failed|TimedOut|Cancelled)
+                  aws ssm get-command-invocation \
+                    --region "$AWS_REGION" \
+                    --command-id "$COMMAND_ID" \
+                    --instance-id "$EC2_INSTANCE_ID" \
+                    --query '{Status:Status,Output:StandardOutputContent,Errors:StandardErrorContent}'
+                  [[ "$STATUS" == Success ]]
+                  exit $?
+                  ;;
+              esac
+            fi
+            sleep 5
+          done
+
+          echo 'Timed out waiting for the EC2 deployment.' >&2
+          exit 1
