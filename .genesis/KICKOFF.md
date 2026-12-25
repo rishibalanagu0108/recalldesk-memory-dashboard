@@ -5,8 +5,8 @@
 - objective: Define the project objective.
 - phase/status: build/blocked
 - active task: MU-07 — Verify the complete authenticated agent-to-dashboard workflow, implement and exercise release safeguards, rehearse migration and staging on isolated data, and produce a release readiness handoff.
-- blocker: Integration branch CI (including ARM64 image) and independent human review pending.
-- next action: Verify integration CI and record release review, then proceed to explicitly authorized MU-08 production cutover.
+- blocker: Independent human release review pending. All executable gates, isolated staging and integration ARM64 CI passed.
+- next action: Review commit 23afc0a and its proof, record human approval, then request explicit production cutover authorization for MU-08 and complete the documented production checks.
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
 - gates: regression:pass, browser:pass, release-workflow:pass, independent-review:pending
 - recent failures: none
@@ -19,10 +19,9 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 6ccb675d54081d12b3dee2f5272ea633a43a6520ac82f2ea2072eae3dabdcbe7. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 7bbf5d636c7e6426b5dd29dc5ff0eb04e2b2e627562eedd9a73c4aaff0222b7c. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-48a33e75: MU-07 integration and ARM64 CI passed
 - KNOWLEDGE-a32dfd55: MU-07 safeguards executable proof
-- KNOWLEDGE-6a1b2e0e: MU-03 integration branch CI verified
-- KNOWLEDGE-a74cfaa5: Existing schema baseline
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
