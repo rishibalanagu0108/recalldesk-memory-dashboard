@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-24T12:36:47.041Z",
-    "updated_at": "2026-12-25T08:22:39.331Z"
+    "updated_at": "2026-12-25T08:26:02.970Z"
   },
   "policy": {
     "ponytail": "full",
@@ -26,8 +26,8 @@
     "phase": "build",
     "status": "blocked",
     "active_task": "MU-06",
-    "blocker": "Integration branch CI and independent human review pending.",
-    "next_action": "Verify integration CI and review the personal dashboard, then record human approval and start MU-07 release safeguards and staging verification."
+    "blocker": "Independent human review pending for the personal dashboard and authentication screens. All executable gates, CI and development Firebase session smoke passed.",
+    "next_action": "Review commit d15d3d3 and its proof, record human approval, complete MU-06, then start MU-07 end-to-end agent workflow, staging and release safeguards."
   },
   "commands": {
     "baseline": {
@@ -242,6 +242,15 @@
       "source": "MU-06 Genesis executable proof",
       "tags": [],
       "recorded_at": "2026-12-25T08:22:30.268Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-bbc46eca",
+      "title": "MU-06 integration CI passed",
+      "text": "GitHub Actions run 51754621759 on d15d3d31ca6af6611462f2666d25c715732ea576 passed SQLite, PostgreSQL/pgvector, reviewer browser, and Firebase personal dashboard browser checks. Build-and-push skipped. Development Firebase live smoke also passed using two disposable accounts. Independent human review remains required.",
+      "source": "https://github.com/rishibalanagu0108/recalldesk-memory-dashboard/actions/runs/51754621759",
+      "tags": [],
+      "recorded_at": "2026-12-25T08:25:49.049Z",
       "paths": []
     }
   ],
@@ -1514,13 +1523,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Verify integration CI and review the personal dashboard, then record human approval and start MU-07 release safeguards and staging verification.",
-      "blocker": "Integration branch CI and independent human review pending.",
+      "next_action": "Review commit d15d3d3 and its proof, record human approval, complete MU-06, then start MU-07 end-to-end agent workflow, staging and release safeguards.",
+      "blocker": "Independent human review pending for the personal dashboard and authentication screens. All executable gates, CI and development Firebase session smoke passed.",
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-25T08:01:15.506Z",
-      "updated_at": "2026-12-25T08:22:34.622Z",
+      "updated_at": "2026-12-25T08:25:58.256Z",
       "base_manifest": {
         ".github/workflows/backend-ci.yml": "4e6b2a8f17357c9bf070250059f70aff813fe3e84a006623a170dcfb152022d6",
         ".gitignore": "9343c033c5c95bdac7eba96748556a97ccde5dc524adcd3b1b3f94d467041825",
@@ -1915,6 +1924,15 @@
       "task": "MU-05",
       "human": "Rishik",
       "reason": "User explicitly approved MU-05; the exact browser-test scope omission was corrected and executable proof rerun without product changes.",
+      "revision": null
+    },
+    {
+      "id": "35c00837-d4c1-41f5-bba6-830b09c66466",
+      "at": "2026-12-25T08:25:53.516Z",
+      "action": "resume",
+      "task": "MU-06",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -2633,14 +2651,14 @@
     }
   },
   "checkpoint": {
-    "at": "2026-12-25T08:22:39.048Z",
+    "at": "2026-12-25T08:26:02.677Z",
     "revision": {
-      "commit": "d7bf758b92283f9643f1a14672a38fd537a66ec1",
+      "commit": "d15d3d31ca6af6611462f2666d25c715732ea576",
       "dirty": true,
       "source_hash": "df618ea8a92062033b6a8b061a92d36fb0de077654a93860dcf180296405e598"
     },
     "active_task": "MU-06",
-    "next_action": "Verify integration CI and review the personal dashboard, then record human approval and start MU-07 release safeguards and staging verification."
+    "next_action": "Review commit d15d3d3 and its proof, record human approval, complete MU-06, then start MU-07 end-to-end agent workflow, staging and release safeguards."
   },
   "legacy": null
 }
