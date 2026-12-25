@@ -4,11 +4,11 @@
 
 - objective: Define the project objective.
 - phase/status: build/blocked
-- active task: MU-05 — Issue, list, rotate and revoke scoped agent keys, bind MCP requests to the verified key owner and app, enforce scopes and tenant ownership, and keep legacy MCP routes restricted to reviewer mode.
-- blocker: Independent human review pending for the agent API key and MCP authorization changes. All executable gates and integration CI passed.
-- next action: Review commit 0c806fb and its CI proof, record human approval, complete MU-05 and start MU-06 dashboard and authentication screens.
+- active task: MU-06 — Implement personal dashboard authentication screens, profile-aware UI, agent registration and API key lifecycle management, and verify with two accounts.
+- blocker: Integration branch CI and independent human review pending.
+- next action: Verify integration CI and review the personal dashboard, then record human approval and start MU-07 release safeguards and staging verification.
 - phase instruction: Work only on the active bounded task. Check `genesis query . impact PATH` before editing shared code.
-- gates: agent-keys:pass, regression:pass, independent-review:pending
+- gates: regression:pass, browser:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 69e923e31b0f69e8d73dd571fdde739f98dbca88a5cef065f6f16bd15f9aa612. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 5227286d5db091dc3b35e5a570bbe6cf999aaeaea7ff9f769558ded8ffa21241. Use --since only after receiving that full packet; kickoff is not the packet.
 - KNOWLEDGE-3a422ba5: MU-05 local agent key verification
-- KNOWLEDGE-91a41ed1: MU-05 integration CI passed
-- KNOWLEDGE-51ab63e0: MU-04 integration CI passed
+- DECISION-de78288e: Integrate all multi-user stages before production release
+- KNOWLEDGE-12ef65b3: MU-06 executable verification
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

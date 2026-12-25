@@ -1,10 +1,12 @@
 import type React from "react";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Navbar } from "@/components/Navbar";
+import { AccountShell } from "@/components/account/AccountShell";
+import { firebaseDashboard } from "@/lib/dashboard-auth";
 import { Toaster } from "@/components/ui/toaster";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Providers } from "./providers";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "RecallDesk Memory Dashboard",
@@ -26,8 +28,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <Navbar />
-            <ScrollArea className="h-[calc(100vh-64px)]">{children}</ScrollArea>
+            <AccountShell personal={firebaseDashboard()}>{children}</AccountShell>
             <Toaster />
           </ThemeProvider>
         </Providers>

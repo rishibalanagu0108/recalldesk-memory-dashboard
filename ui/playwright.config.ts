@@ -1,11 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 
-const baseURL = "http://127.0.0.1:13000";
+const baseURL = "http://localhost:13000";
 const credentials = { username: "test-reviewer", password: "test-password" };
 const firebaseMode = process.env.RECALLDESK_E2E_AUTH_MODE === "firebase";
 const frontendEnv = {
   RECALLDESK_E2E: "1",
+  RECALLDESK_DASHBOARD_ORIGIN: baseURL,
   RECALLDESK_HOSTED: "1",
   RECALLDESK_AUTH_MODE: firebaseMode ? "firebase" : "reviewer",
   RECALLDESK_DASHBOARD_CREDENTIALS: `${credentials.username}:${credentials.password}`,
@@ -15,6 +16,10 @@ const frontendEnv = {
   NEXT_PUBLIC_USER_ID: "test-reviewer",
   NEXT_PUBLIC_MCP_ORIGIN: "http://127.0.0.1:18765",
   NEXT_TELEMETRY_DISABLED: "1",
+  NEXT_PUBLIC_FIREBASE_API_KEY: "test-firebase-api-key",
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: "recalldesk-test",
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "recalldesk-test.firebaseapp.com",
+  NEXT_PUBLIC_FIREBASE_APP_ID: "test-firebase-app",
 };
 
 export default defineConfig({
@@ -41,7 +46,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "node node_modules/next/dist/bin/next build && node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 13000",
+      command: "node scripts/e2e-build.mjs && node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 13000",
       env: frontendEnv,
       url: baseURL,
       timeout: 240_000,

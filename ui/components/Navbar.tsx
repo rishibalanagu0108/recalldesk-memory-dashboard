@@ -11,11 +11,13 @@ import { useMemoriesApi } from "@/hooks/useMemoriesApi";
 import Image from "next/image";
 import { useStats } from "@/hooks/useStats";
 import { useAppsApi } from "@/hooks/useAppsApi";
-import { Settings } from "lucide-react";
+import { KeyRound, LogOut, Settings } from "lucide-react";
+import { useAccount } from "@/components/account/account-context";
 import { useConfig } from "@/hooks/useConfig";
 
 export function Navbar() {
   const pathname = usePathname();
+  const { personal, profile, logout } = useAccount();
 
   const memoriesApi = useMemoriesApi();
   const appsApi = useAppsApi();
@@ -92,7 +94,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950/95 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/60">
-      <div className="container flex h-14 items-center justify-between">
+      <div className="container flex min-h-14 items-center justify-between gap-3 py-2 flex-wrap">
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.svg" alt="" width={26} height={26} />
           <span className="text-xl font-medium">RecallDesk</span>
@@ -134,6 +136,7 @@ export function Navbar() {
               Apps
             </Button>
           </Link>
+          {personal && <Link href="/agents"><Button variant="outline" size="sm" className={`flex items-center gap-2 border-none ${isActive("/agents") ? activeClass : inactiveClass}`}><KeyRound size={15} /> Agent keys</Button></Link>}
           <Link href="/settings">
             <Button
               variant="outline"
@@ -158,6 +161,7 @@ export function Navbar() {
             Refresh
           </Button>
           <CreateMemoryDialog />
+          {personal && <div className="flex items-center gap-2"><span className="hidden xl:block max-w-[165px] truncate text-xs text-zinc-400" title={profile?.email}>{profile?.email}</span><Button variant="ghost" size="sm" onClick={() => void logout()} aria-label="Sign out"><LogOut size={16} /><span className="ml-1">Sign out</span></Button></div>}
         </div>
       </div>
     </header>

@@ -1,0 +1,13 @@
+{
+  "task": "MU-05",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "5485a6cc-a2db-49df-9d7b-028558bad479",
+  "human": "Rishik",
+  "reason": "User explicitly approved MU-05; the exact browser-test scope omission was corrected and executable proof rerun without product changes.",
+  "observed_at": "2026-12-25T08:03:45.684Z",
+  "source_hash": "47c658f0f89204e4871b3e360d7e0ed27619981fdfdcba7725c7813536faa239",
+  "config_hash": "5b1dec249da0424df484a94e89b24599751d2d23cf5768e8e384cb18449d95e9",
+  "reviewed_proofs": "0b62c3a69a3d35c1aeb91fa8e58b9022d226b5b435a0977e918d46f7e06b1fc1",
+  "hash": "687d7b721d2225373e1ab92e374b4a77e6c7d354ead63419efbabacf8a44e611"
+}

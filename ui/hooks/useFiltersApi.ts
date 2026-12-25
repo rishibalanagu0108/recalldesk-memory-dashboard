@@ -1,3 +1,4 @@
+import { useDashboardApiOrigin } from "@/components/account/account-context";
 import { useState, useCallback } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
@@ -32,7 +33,7 @@ export const useFiltersApi = (): UseFiltersApiReturn => {
   const dispatch = useDispatch<AppDispatch>();
   const user_id = useSelector((state: RootState) => state.profile.userId);
 
-  const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8765";
+  const URL = useDashboardApiOrigin();
 
   const fetchCategories = useCallback(async (): Promise<void> => {
     setIsLoading(true);

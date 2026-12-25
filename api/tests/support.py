@@ -1,6 +1,8 @@
 """Deterministic stand-ins at external service boundaries."""
 
 import time
+import base64
+import json
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -65,15 +67,19 @@ def install_firebase_service(patch):
     revoked = set()
     sessions = {}
 
-    def verify_id_token(token, *, app, check_revoked):
+    def verify_id_token(token, *, app, check_revoked, clock_skew_seconds=0):
         assert app.project_id == project_id and check_revoked
+        if token.endswith(".synthetic"):
+            payload = token.split(".")[1]
+            claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+            token = claims["sub"].removeprefix("uid-")
         if token == "expired":
             raise auth.ExpiredIdTokenError("expired", None)
         if token == "revoked":
             raise auth.RevokedIdTokenError("revoked")
         if token == "unavailable":
             raise exceptions.UnavailableError("unavailable")
-        if token not in {"alice", "bob", "unverified", "old", "wrong-project"}:
+        if token not in {"alice", "bob", "carol", "dave", "unverified", "old", "wrong-project", "clock-near", "clock-far"}:
             raise auth.InvalidIdTokenError("invalid")
         return {
             "iss": f"https://securetoken.google.com/{project_id}",
@@ -81,7 +87,7 @@ def install_firebase_service(patch):
             "sub": f"uid-{token}",
             "email": f"{token}@example.test",
             "email_verified": token != "unverified",
-            "auth_time": time.time() - (600 if token == "old" else 1),
+            "auth_time": time.time() + {"clock-near": 3, "clock-far": 30, "old": -600}.get(token, -1),
         }
 
     def create_session_cookie(token, *, expires_in, app):
@@ -91,7 +97,7 @@ def install_firebase_service(patch):
         sessions[cookie] = claims
         return cookie
 
-    def verify_session_cookie(cookie, *, app, check_revoked):
+    def verify_session_cookie(cookie, *, app, check_revoked, clock_skew_seconds=0):
         assert app.project_id == project_id and check_revoked
         if cookie == "expired":
             raise auth.ExpiredSessionCookieError("expired", None)

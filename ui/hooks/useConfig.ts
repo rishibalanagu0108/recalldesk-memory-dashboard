@@ -1,3 +1,4 @@
+import { useDashboardApiOrigin } from "@/components/account/account-context";
 import { useState } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
@@ -30,7 +31,7 @@ export const useConfig = (): UseConfigApiReturn => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8765";
+  const URL = useDashboardApiOrigin();
   
   const fetchConfig = async () => {
     setIsLoading(true);

@@ -33,6 +33,7 @@ flowchart TD
 | Dashboard proxy | Authenticated request forwarded, cross-origin mutation denied | Browser |
 | Firebase identity | Verified session exchange, email verification, revocation, idempotent profiles, legacy account protection and closed legacy and provider-management routes | `api/tests/test_firebase_auth.py`, `ui/e2e/firebase-auth.spec.ts` |
 | Tenant isolation | Two verified accounts, spoofed user IDs, foreign memory and app IDs, bulk actions, vector payload ownership, personal settings and backup tampering | `api/tests/test_tenant_isolation.py` |
+| Personal dashboard | Browser signup, verification and reset screens with simulated Firebase web SDK responses, two account sign-ins, memory and preference separation, full agent key lifecycle, sign-out | `ui/e2e/firebase-auth.spec.ts` |
 | Dashboard creation and edit | Save and edit in browser, visible entry and updated stats, persisted on reload | Browser |
 | Memory data | Create, detail, update visible through MCP, delete, persisted status history and vector removal | Integration |
 | Search and filters | Case-insensitive search, sorting, pagination, categories, user-scoped results and archived memories | Integration and browser |

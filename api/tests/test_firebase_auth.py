@@ -58,7 +58,7 @@ def test_sessions_provision_separate_profiles_idempotently(firebase_client):
 
 @pytest.mark.parametrize("token,expected", [
     ("bad-token", 401), ("expired", 401), ("revoked", 401), ("old", 401),
-    ("wrong-project", 401), ("unverified", 403), ("unavailable", 503),
+    ("wrong-project", 401), ("unverified", 403), ("unavailable", 503), ("clock-far", 401),
 ])
 def test_invalid_identity_cannot_create_session(firebase_client, token, expected):
     response = login(firebase_client, token)
@@ -100,3 +100,8 @@ def test_verified_email_does_not_claim_legacy_account(firebase_client):
         legacy = db.query(User).filter_by(user_id="legacy").one()
         assert legacy.auth_subject is None and legacy.auth_issuer is None
         assert db.query(User).count() == 1
+
+
+def test_session_exchange_tolerates_small_clock_skew(firebase_client):
+    assert login(firebase_client, "clock-near").status_code == 200
+    assert firebase_client.get("/api/v1/me").status_code == 200

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react"
+import { useAccount } from "@/components/account/account-context"
+import { PersonalSettings } from "@/components/account/PersonalSettings"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,6 +26,11 @@ import {
 } from "@/components/ui/alert-dialog"
 
 export default function SettingsPage() {
+  const { personal } = useAccount();
+  return personal ? <PersonalSettings /> : <ReviewerSettings />;
+}
+
+function ReviewerSettings() {
   const { toast } = useToast()
   const configState = useSelector((state: RootState) => state.config)
   const [settings, setSettings] = useState({

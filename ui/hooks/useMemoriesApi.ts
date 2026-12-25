@@ -1,3 +1,4 @@
+import { useDashboardApiOrigin } from "@/components/account/account-context";
 import { useState, useCallback } from 'react';
 import axios from 'axios';
 import { Memory, Client, Category } from '@/components/types';
@@ -104,7 +105,7 @@ export const useMemoriesApi = (): UseMemoriesApiReturn => {
   const memories = useSelector((state: RootState) => state.memories.memories);
   const selectedMemory = useSelector((state: RootState) => state.memories.selectedMemory);
 
-  const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8765";
+  const URL = useDashboardApiOrigin();
 
   const fetchMemories = useCallback(async (
     query?: string,

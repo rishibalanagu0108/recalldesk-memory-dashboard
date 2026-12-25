@@ -1,3 +1,4 @@
+import { useDashboardApiOrigin } from "@/components/account/account-context";
 import { useState } from 'react';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
@@ -35,7 +36,7 @@ export const useStats = (): UseMemoriesApiReturn => {
   const dispatch = useDispatch<AppDispatch>();
   const user_id = useSelector((state: RootState) => state.profile.userId);
 
-  const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8765";
+  const URL = useDashboardApiOrigin();
 
   const fetchStats = async () => {
     setIsLoading(true);

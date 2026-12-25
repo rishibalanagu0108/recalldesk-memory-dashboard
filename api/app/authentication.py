@@ -19,6 +19,7 @@ from app.models import User
 
 SESSION_COOKIE = "recalldesk_session"
 SESSION_SECONDS = 86400
+CLOCK_SKEW_SECONDS = 5
 
 router = APIRouter(prefix="/api/v1", tags=["authentication"])
 
@@ -115,7 +116,7 @@ def verified_claims(request: Request, token: str, *, session: bool):
         raise HTTPException(status_code=401, detail="Authentication required")
     verifier = auth.verify_session_cookie if session else auth.verify_id_token
     try:
-        claims = verifier(token, app=request.app.state.firebase_app, check_revoked=True)
+        claims = verifier(token, app=request.app.state.firebase_app, check_revoked=True, clock_skew_seconds=CLOCK_SKEW_SECONDS)
     except INVALID_CREDENTIAL_ERRORS as error:
         raise HTTPException(status_code=401, detail="Invalid or expired authentication") from error
     except (auth.CertificateFetchError, exceptions.FirebaseError) as error:
@@ -188,7 +189,7 @@ def create_session(request: Request):
         raise HTTPException(status_code=401, detail="Firebase ID token required")
     claims = verified_claims(request, token, session=False)
     auth_time = claims.get("auth_time")
-    if not isinstance(auth_time, (int, float)) or not 0 <= time.time() - auth_time <= 300:
+    if not isinstance(auth_time, (int, float)) or not -CLOCK_SKEW_SECONDS <= time.time() - auth_time <= 300:
         raise HTTPException(status_code=401, detail="Recent sign-in required")
 
     try:

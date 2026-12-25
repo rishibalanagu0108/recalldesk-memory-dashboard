@@ -26,7 +26,7 @@ def main():
         })
         if auth_mode == "firebase":
             os.environ["FIREBASE_PROJECT_ID"] = "recalldesk-test"
-            os.environ["RECALLDESK_DASHBOARD_ORIGIN"] = "http://127.0.0.1:13000"
+            os.environ["RECALLDESK_DASHBOARD_ORIGIN"] = "http://localhost:13000"
             install_firebase_service(setattr)
         from main import app
         from app.database import engine

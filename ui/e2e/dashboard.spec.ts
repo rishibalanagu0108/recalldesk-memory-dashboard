@@ -24,7 +24,7 @@ test("create, search and edit a memory, then inspect apps and settings", async (
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => {
-    if (response.status() >= 500 && response.url().includes("127.0.0.1:13000")) {
+    if (response.status() >= 500 && response.url().includes("localhost:13000")) {
       errors.push(`${response.status()} ${response.url()}`);
     }
   });

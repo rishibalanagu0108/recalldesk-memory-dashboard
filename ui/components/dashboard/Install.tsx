@@ -5,6 +5,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Copy, Check } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { useAccount } from "@/components/account/account-context";
 
 const clientTabs = [
   { key: "claude", label: "Claude", icon: "/images/claude.webp" },
@@ -44,6 +46,7 @@ const getColorGradient = (color: string) => {
 const allTabs = [{ key: "mcp", label: "MCP Link", icon: "🔗" }, ...clientTabs];
 
 export const Install = () => {
+  const { personal } = useAccount();
   const [copiedTab, setCopiedTab] = useState<string | null>(null);
   const user = process.env.NEXT_PUBLIC_USER_ID || "user";
 
@@ -80,6 +83,9 @@ export const Install = () => {
     }
   };
 
+  if (personal) {
+    return <section className="rounded-xl border border-zinc-800 p-5 space-y-3"><h2 className="text-xl font-semibold">Connect an AI agent</h2><p className="text-sm text-zinc-400">Register an agent and create a scoped key to connect it to your memory workspace.</p><code className="block break-all text-sm text-violet-300">{hostedMcp ? `${hostedMcp}/mcp/http` : "/mcp/http"}</code><Link href="/agents" className="inline-flex text-sm text-violet-400 hover:underline">Manage agent keys</Link></section>;
+  }
   if (hostedMcp) {
     return (
       <section>

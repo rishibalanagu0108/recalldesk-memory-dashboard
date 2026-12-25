@@ -137,6 +137,12 @@ A verified dashboard session can register an agent with `POST /api/v1/apps/`, is
 
 Agents connect to `/mcp/http` with `Authorization: Bearer <secret>` using the stateless Streamable HTTP transport. The key resolves an existing owner and agent, and both the transport and individual tools verify the active credential. Read, write, targeted deletion and bulk deletion have independent permissions. Memory listing and search apply relational and vector namespace checks. Inference is disabled when an agent lacks permission to read its owner's existing memory context. Legacy identity-bearing MCP paths remain available in reviewer mode. The Firebase dashboard has no access to platform provider configuration; API key management is protected by dashboard sessions and same-origin mutation checks.
 
+### MU-06 dashboard and Firebase development handoff
+
+The Firebase personal-account dashboard provides signup, email verification, login, password reset, profile-aware navigation and logout. Personal memory instructions stay separate from shared provider credentials. The agent keys screen registers agents, issues scoped keys with optional expiry, displays newly issued secrets once, and rotates or revokes credentials. Personal requests use the dashboard proxy and the verified user's profile. The existing reviewer dashboard remains available on its private release.
+
+The existing Firebase development project `recalldesk-development` has an active web app and email/password sign-in. Public web configuration is stored in an ignored local UI environment file, and a development Admin service account credential is held outside the repository in the user's private configuration directory. Live development Firebase verification successfully signed in two disposable email-verified users, exchanged their sessions, returned separate internal profiles and logged them out, then deleted both users. The Firebase Admin verifier permits up to five seconds of clock skew after the development smoke test identified a three-second clock difference. Real email delivery and the coordinated staging and production cutover remain MU-07 and MU-08 responsibilities.
+
 ## 7. Release acceptance criteria
 
 | ID | Observable outcome |
