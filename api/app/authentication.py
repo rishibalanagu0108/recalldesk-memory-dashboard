@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
 
 from app.database import get_db
+from app.rate_limits import RateLimits
 from app.models import User
 
 SESSION_COOKIE = "recalldesk_session"
@@ -74,6 +75,7 @@ def configure_firebase(app: FastAPI):
     app.state.firebase_app = initialize_firebase(project_id)
     app.state.firebase_project_id = project_id
     app.state.dashboard_origin = origin
+    app.state.rate_limits = RateLimits()
     app.add_middleware(FirebaseRouteGate)
     app.include_router(router)
 
@@ -99,6 +101,13 @@ class FirebaseRouteGate:
             )) or path in {"/api/v1/config", "/api/v1/config/openmemory", "/api/v1/config/reset"}
         )
         if scope["type"] != "http" or (scope["method"], scope["path"]) in self.ALLOWED or dashboard_resource or path == "/mcp/http":
+            if scope["type"] == "http" and path != "/healthz":
+                client = scope.get("client")
+                try:
+                    scope["app"].state.rate_limits.check("network", client[0] if client else "unknown")
+                except HTTPException as error:
+                    await JSONResponse({"detail": error.detail}, status_code=429, headers=error.headers)(scope, receive, send)
+                    return
             await self.app(scope, receive, send)
             return
         response = JSONResponse({"detail": "Resource access is unavailable in Firebase identity mode"},
@@ -163,7 +172,9 @@ def dashboard_user(request: Request, db: Session = Depends(get_db)) -> User | No
         return None
     if request.method not in {"GET", "HEAD"}:
         require_dashboard_origin(request)
-    return provision_user(db, require_session(request))
+    claims = require_session(request)
+    request.app.state.rate_limits.check("dashboard", claims["sub"])
+    return provision_user(db, claims)
 
 
 def require_dashboard_user(principal: User | None = Depends(dashboard_user)) -> User:
@@ -188,6 +199,7 @@ def create_session(request: Request):
     if scheme.lower() != "bearer" or not token:
         raise HTTPException(status_code=401, detail="Firebase ID token required")
     claims = verified_claims(request, token, session=False)
+    request.app.state.rate_limits.check("session", claims["sub"])
     auth_time = claims.get("auth_time")
     if not isinstance(auth_time, (int, float)) or not -CLOCK_SKEW_SECONDS <= time.time() - auth_time <= 300:
         raise HTTPException(status_code=401, detail="Recent sign-in required")
@@ -208,7 +220,7 @@ def create_session(request: Request):
 
 @router.get("/me")
 def get_me(request: Request, db: Session = Depends(get_db)):
-    user = provision_user(db, require_session(request))
+    user = dashboard_user(request, db)
     return JSONResponse({"id": str(user.id), "user_id": user.user_id, "email": user.email, "name": user.name},
                         headers={"Cache-Control": "no-store"})
 

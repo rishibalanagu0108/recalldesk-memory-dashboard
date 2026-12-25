@@ -1,0 +1,13 @@
+{
+  "task": "MU-06",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "4165b98c-9291-4805-96e5-b43e7ad1e830",
+  "human": "Rishik",
+  "reason": "User explicitly marked MU-06 done and requested MU-07.",
+  "observed_at": "2026-12-25T14:39:16.147Z",
+  "source_hash": "df618ea8a92062033b6a8b061a92d36fb0de077654a93860dcf180296405e598",
+  "config_hash": "5784b29475075f60e6b5ac1feec99ae649e087c37e4edbd0afb0e705772a082d",
+  "reviewed_proofs": "8ad171ed2f1994f04646b96cceddb593ac2c88440db09e0323fd93f20aab54cf",
+  "hash": "7515f27e1d3cecd48d04b95ec3a801ef710ee3698f407c8f52bd95efcda103fe"
+}

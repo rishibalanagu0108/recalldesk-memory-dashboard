@@ -45,6 +45,15 @@ def require_owned_vector(client, memory_id: UUID, user_id: str):
         raise HTTPException(status_code=409, detail="Memory vector ownership could not be verified")
 
 
+def owned_vector_for_delete(client, memory_id: UUID, user_id: str) -> bool:
+    record = client.get(str(memory_id))
+    if record is None:
+        return False  # A retry may follow a successful vector delete and failed SQL commit.
+    if record.get("user_id") != user_id:
+        raise HTTPException(status_code=409, detail="Memory vector ownership could not be verified")
+    return True
+
+
 def update_memory_state(db: Session, memory_id: UUID, new_state: MemoryState, user_id: UUID):
     memory = get_memory_or_404(db, memory_id, user_id)
     old_state = memory.state
@@ -389,16 +398,23 @@ async def delete_memories(
 
     if principal is not None:
         for memory_id in request.memory_ids:
-            require_owned_vector(memory_client, memory_id, user.user_id)
+            owned_vector_for_delete(memory_client, memory_id, user.user_id)
 
-    # Delete from vector store then mark as deleted in database
-    for memory_id in request.memory_ids:
+    # Persist each successful deletion so a failed later item can be retried.
+    for memory_id in dict.fromkeys(request.memory_ids):
         try:
-            memory_client.delete(str(memory_id))
+            if principal is None or owned_vector_for_delete(memory_client, memory_id, user.user_id):
+                memory_client.delete(str(memory_id))
+        except HTTPException:
+            raise
         except Exception as delete_error:
+            if principal is not None:
+                raise HTTPException(status_code=502, detail="Vector deletion failed") from delete_error
             logging.warning(f"Failed to delete memory {memory_id} from vector store: {delete_error}")
 
-        update_memory_state(db, memory_id, MemoryState.deleted, user.id)
+        memory = get_memory_or_404(db, memory_id, user.id)
+        if memory.state != MemoryState.deleted:
+            update_memory_state(db, memory_id, MemoryState.deleted, user.id)
 
     return {"message": f"Successfully deleted {len(request.memory_ids)} memories"}
 

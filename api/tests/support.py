@@ -22,10 +22,18 @@ class MemoryService:
         return {"results": [{**record, "user_id": owner} for owner, record in self.records.values()
                             if owner == filters["user_id"]]}
 
-    def delete(self, memory_id):
-        self.records.pop(memory_id, None)
+    def list(self, *, filters, top_k):
+        return ([SimpleNamespace(id=record["id"], payload={"user_id": owner, "data": record["memory"]})
+                 for owner, record in self.records.values() if owner == filters["user_id"]][:top_k], None)
 
-    def update(self, memory_id, *, text):
+    def delete(self, memory_id=None, *, vector_id=None):
+        self.records.pop(memory_id or vector_id, None)
+
+    def update(self, memory_id=None, *, text=None, vector_id=None, vector=None, payload=None):
+        if vector_id is not None:
+            assert vector == payload["data"]
+            self.records[vector_id] = (payload["user_id"], {"id": vector_id, "memory": vector})
+            return
         owner, record = self.records[memory_id]
         self.records[memory_id] = (owner, {**record, "memory": text})
 

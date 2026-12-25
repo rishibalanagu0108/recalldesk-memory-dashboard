@@ -105,6 +105,19 @@ jobs:
           name: browser-test-diagnostics
           path: ui/test-results/
 
+  integration-image-test:
+    needs: [backend-tests, browser-tests]
+    if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and test deployable ARM64 image
+        run: |
+          bash -n deploy/ec2/deploy.sh
+          docker build -t recalldesk-ci:${GITHUB_SHA} ./api
+          docker run --rm recalldesk-ci:${GITHUB_SHA} python -m pytest -q
+
   build-and-push:
     needs: [backend-tests, browser-tests]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

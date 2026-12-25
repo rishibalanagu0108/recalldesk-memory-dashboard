@@ -26,7 +26,7 @@ import anyio
 from app.database import SessionLocal
 from app.models import Config, Memory, MemoryAccessLog, MemoryState, MemoryStatusHistory
 from app.routers.api_keys import AgentIdentity, active_agent, authenticate_agent
-from app.routers.memories import require_owned_vector
+from app.routers.memories import require_owned_vector, owned_vector_for_delete
 from app.utils.db import get_user_and_app
 from app.utils.memory import get_memory_client
 from app.utils.permissions import check_memory_access_permissions
@@ -74,6 +74,23 @@ def tool_identity(db, permission: str):
         raise ToolError("Agent permission denied")
     return user, app
 
+
+
+def delete_agent_memories(db, client, user, app, ids, access_type):
+    for memory_id in ids:
+        owned_vector_for_delete(client, memory_id, user.user_id)
+    for memory_id in dict.fromkeys(ids):
+        memory = db.query(Memory).filter_by(id=memory_id, user_id=user.id).first()
+        if memory is None or memory.state == MemoryState.deleted:
+            continue
+        if owned_vector_for_delete(client, memory_id, user.user_id):
+            client.delete(str(memory_id))
+        old_state = memory.state
+        memory.state = MemoryState.deleted
+        memory.deleted_at = datetime.datetime.now(datetime.UTC)
+        db.add(MemoryStatusHistory(memory_id=memory_id, changed_by=user.id, old_state=old_state, new_state=MemoryState.deleted))
+        db.add(MemoryAccessLog(memory_id=memory_id, app_id=app.id, access_type=access_type))
+        db.commit()
 
 # Create a router for MCP endpoints
 mcp_router = APIRouter(prefix="/mcp")
@@ -392,16 +409,17 @@ async def delete_memories(memory_ids: list[str]) -> str:
             # Only delete memories that are both requested and accessible
             ids_to_delete = [mid for mid in requested_ids if mid in accessible_memory_ids]
 
-            if not ids_to_delete:
-                if agent_identity_var.get() is not None:
-                    raise ToolError("No accessible memories found with provided IDs")
-                return "Error: No accessible memories found with provided IDs"
-
             if agent_identity_var.get() is not None:
-                if set(ids_to_delete) != set(requested_ids):
+                # Already-deleted owned IDs are a no-op on retry; foreign IDs
+                # still fail the complete batch before any vector mutation.
+                deleted_ids = {memory.id for memory in user_memories if memory.state == MemoryState.deleted}
+                if not requested_ids or not set(requested_ids).issubset(set(ids_to_delete) | deleted_ids):
                     raise ToolError("One or more memories are inaccessible")
-                for memory_id in ids_to_delete:
-                    require_owned_vector(memory_client, memory_id, uid)
+                delete_agent_memories(db, memory_client, user, app, ids_to_delete, "delete")
+                return f"Successfully deleted {len(set(requested_ids))} memories"
+
+            if not ids_to_delete:
+                return "Error: No accessible memories found with provided IDs"
 
             # Delete from vector store
             for memory_id in ids_to_delete:
@@ -480,8 +498,8 @@ async def delete_all_memories() -> str:
             accessible_memory_ids = [memory.id for memory in user_memories if check_memory_access_permissions(db, memory, app.id)]
 
             if agent_identity_var.get() is not None:
-                for memory_id in accessible_memory_ids:
-                    require_owned_vector(memory_client, memory_id, uid)
+                delete_agent_memories(db, memory_client, user, app, accessible_memory_ids, "delete_all")
+                return "Successfully deleted all memories"
 
             # delete the accessible memories only
             for memory_id in accessible_memory_ids:

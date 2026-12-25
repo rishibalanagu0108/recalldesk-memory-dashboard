@@ -176,3 +176,27 @@ The live dashboard prompts for reviewer credentials. Share those credentials sep
 3. Connect an MCP client using Streamable HTTP at `/mcp/openmemory/http/portfolio-demo` and the bearer token. Verify that the client can list and search memories saved via the dashboard.
 4. Check the latest [GitHub Actions run](https://github.com/rishibalanagu0108/recalldesk-memory-dashboard/actions). Verify that its image tag is present in ECR and that the SSM deployment step succeeded.
 5. On EC2, run `sudo docker ps` and confirm the running `recalldesk-api` container uses that same ECR image tag. Check `https://recalldesk-api.duckdns.org/healthz` again after deployment.
+
+
+## Personal-account release safeguards
+
+Firebase mode uses the existing EC2 and Vercel services. Keep production in reviewer mode until the coordinated MU-08 cutover is approved. The development Firebase project and the isolated Neon `testing` branch are used for synthetic rehearsals only.
+
+The single-process backend applies fixed one-minute request budgets for Firebase mode. Limits are 600 requests per source address, 120 dashboard requests per verified identity, 120 MCP requests per owner across all of their keys, and 10 session exchanges per verified identity. The backend returns HTTP 429 with `Retry-After`. The address budget includes invalid credential attempts; Vercel proxy traffic can share an address. Counters reset when the process restarts. If the backend is scaled to multiple workers or instances, move the counters to a shared store before scaling public capacity. Firebase also enforces its own authentication quotas.
+
+Personal-mode model and vector configuration comes from server environment settings. Mem0's conversation and change-history cache is process-local, in memory, so it is cleared by stopping the process. Durable memory records, per-user settings, access history and vectors remain in the database until removed. Provider credentials never belong in browser environment variables. The Firebase web SDK configuration is public app metadata; the Admin JSON is a server secret.
+
+### Account removal procedure
+
+1. A support operator verifies the requesting user's identity, internal UUID and Firebase project. Export the user's own backup first if requested. Confirm the user wants permanent removal of their active application data.
+2. Put all API workers in maintenance mode and stop them so no in-flight agent or browser operation can recreate the account's data. Use the correct database and Firebase Admin credentials. For the current single EC2 container, stop it before starting an administrative container using the same image and environment settings.
+3. Run `python manage_account.py --user-id <verified-internal-uuid> --confirm <verified-internal-uuid> --offline`. The command disables Firebase sign-in, revokes refresh tokens and keys, erases the verified vector and entity namespaces, deletes the Firebase identity and owned relational records, and preserves unrelated accounts. It rejects legacy demo identities. If removal fails, keep maintenance mode in place and retry after resolving the reported error. Revoked keys and disabled Firebase identity prevent access between attempts.
+4. Verify the personal user, key rows, memories, settings and vector namespace are absent. Verify an unrelated account remains intact. Resume secured Firebase-mode service.
+5. Record the completion date and review any separately retained exports, snapshots, provider logs or administrative backups containing the account's data. The current Neon project history retention is six hours. Existing snapshots and exported backups have their own retention; restrict access and expire or securely purge them according to the applicable deletion policy. A database restore after deletion must reapply completed erasures before service resumes. User-held exports remain under the user's control.
+
+### Cutover and rollback checklist
+
+- Confirm separate production Firebase identity configuration, email/password provider, exact dashboard origin and authorized Vercel domain. Verify delivery of verification and recovery emails to an explicitly authorized test inbox.
+- Confirm the production database backup is readable and the migration target is correct. Verify the legacy demo row remains separate. Review any old shared provider settings; Firebase mode uses the environment configuration.
+- Install the current `deploy/ec2/deploy.sh` before cutover. The script refuses a downgrade or rollback to a reviewer-mode container once Firebase mode is required. A failed secure rollback leaves the service offline until a compatible Firebase release is restored.
+- Verify the production image and both browser modes against CI. Stage production credentials outside the repository; enable the Firebase backend and frontend together, and retire the shared API token and reviewer login before enabling public accounts. The production release still requires explicit MU-08 approval.

@@ -282,7 +282,11 @@ async def import_backup(
     user = resolve_user(db, principal, user_id)
     user_id = user.user_id
 
-    content = await file.read()
+    max_upload = 20 * 1024 * 1024
+    max_data = 64 * 1024 * 1024
+    content = await file.read(max_upload + 1) if principal is not None else await file.read()
+    if principal is not None and len(content) > max_upload:
+        raise HTTPException(status_code=413, detail="Backup exceeds the import size limit")
     try:
         with zipfile.ZipFile(io.BytesIO(content), "r") as zf:
             names = zf.namelist()
@@ -302,8 +306,14 @@ async def import_backup(
 
             memories_member = find_member("memories.jsonl.gz")
 
+            if principal is not None and zf.getinfo(sqlite_member).file_size > max_data:
+                raise HTTPException(status_code=413, detail="Backup data exceeds the import size limit")
             sqlite_data = json.loads(zf.read(sqlite_member))
-            memories_blob = zf.read(memories_member) if memories_member else None
+            # Personal imports rebuild vectors from authoritative relational records.
+            # Independent compressed logical records cannot override or expand them.
+            memories_blob = zf.read(memories_member) if memories_member and principal is None else None
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid zip file")
 
@@ -443,6 +453,7 @@ async def import_backup(
             owned = db.query(Memory).filter_by(id=new_id, user_id=user.id).first()
             if owned is None:
                 continue
+            existing_vector = None
             if principal is not None:
                 existing_vector = memory_client.get(str(new_id))
                 if existing_vector is not None and existing_vector.get("user_id") != user_id:
@@ -453,6 +464,8 @@ async def import_backup(
             updated_at = rec.get("updated_at")
 
             if mode == "skip":
+                if existing_vector is not None:
+                    continue
                 try:
                     get_fn = getattr(vector_store, "get", None)
                     if callable(get_fn) and vector_store.get(str(new_id)):
@@ -471,8 +484,13 @@ async def import_backup(
 
             try:
                 vec = memory_client.embedding_model.embed(content, "add")
-                vector_store.insert(vectors=[vec], payloads=[payload], ids=[str(new_id)])
+                if principal is not None and existing_vector is not None:
+                    vector_store.update(vector_id=str(new_id), vector=vec, payload=payload)
+                else:
+                    vector_store.insert(vectors=[vec], payloads=[payload], ids=[str(new_id)])
             except Exception as e:
+                if principal is not None:
+                    raise HTTPException(status_code=502, detail="Backup vector restoration failed; retry the import") from e
                 print(f"Vector upsert failed for memory {new_id}: {e}")
                 continue
 

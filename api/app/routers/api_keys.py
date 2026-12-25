@@ -154,6 +154,7 @@ def authenticate_agent(request: Request, db: Session = Depends(get_db)) -> Agent
     if row is None or not compare_digest(row[0].secret_digest, sha256(credential.encode()).hexdigest()):
         raise denied
     key, app, owner = row
+    request.app.state.rate_limits.check("agent", str(owner.id))
     identity = AgentIdentity(key.id, owner.id, app.id, owner.user_id, app.name)
     key.last_used_at = datetime.now(UTC)
     db.commit()

@@ -143,6 +143,12 @@ The Firebase personal-account dashboard provides signup, email verification, log
 
 The existing Firebase development project `recalldesk-development` has an active web app and email/password sign-in. Public web configuration is stored in an ignored local UI environment file, and a development Admin service account credential is held outside the repository in the user's private configuration directory. Live development Firebase verification successfully signed in two disposable email-verified users, exchanged their sessions, returned separate internal profiles and logged them out, then deleted both users. The Firebase Admin verifier permits up to five seconds of clock skew after the development smoke test identified a three-second clock difference. Real email delivery and the coordinated staging and production cutover remain MU-07 and MU-08 responsibilities.
 
+### MU-07 release verification handoff
+
+The release suite covers the complete agent-to-dashboard flow, cross-account access, permission and revocation boundaries, rate limits shared across an owner's keys, partial deletion retries, backup vector restoration and offline personal-account erasure. The backend uses bounded in-process request budgets and a private process-local Mem0 history cache in personal mode. The deployment script refuses a reviewer-mode rollback after Firebase cutover. Integration CI builds and tests the deployable ARM64 image without publishing it.
+
+The existing Neon `testing` branch contains a dedicated synthetic `recalldesk_mu07` database. The reproducible staging smoke uses real development Firebase identity, real PostgreSQL migrations and pgvector storage, deterministic synthetic embeddings and categorization. It preserves a legacy demo fixture, exercises two distinct accounts, memory writes/search/edits and backup restoration, revocation and tenant-specific deletion, then removes the disposable personal accounts. Real Firebase email verification and password-reset action codes were also exercised using a disposable account. Actual email delivery to an authorized inbox, production Firebase setup, live Gemini provider quality and the coordinated production cutover remain release checks. See HOSTING.md for the rate limits, removal procedure, retention and secure rollback checklist.
+
 ## 7. Release acceptance criteria
 
 | ID | Observable outcome |

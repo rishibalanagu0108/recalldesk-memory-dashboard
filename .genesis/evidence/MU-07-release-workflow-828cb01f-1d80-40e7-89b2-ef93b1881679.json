@@ -1,0 +1,30 @@
+{
+  "task": "MU-07",
+  "gate": "release-workflow",
+  "kind": "command",
+  "attempt": "828cb01f-1d80-40e7-89b2-ef93b1881679",
+  "command": "cd api && python -m pytest -q tests/test_release_workflow.py",
+  "started_at": "2026-12-25T14:54:37.404Z",
+  "observed_at": "2026-12-25T14:54:55.315Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": ".......                                                                  [100%]\r\n============================== warnings summary ===============================\r\napp\\schemas.py:54\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\schemas.py:54: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    @validator('created_at', pre=True)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n7 passed, 1 warning in 9.78s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "cef6bb6abaf4ca097af69bff00ff93748b2cbcde",
+    "dirty": true
+  },
+  "source_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "before_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "config_hash": "d9c3d4726504c3a4531e2425deb808faffc74525dcb5556f9bb91c892f13da06",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "31ec5157fa8a1acd4b2e546a772f42868796d061d8ff5a1a64426ab6bbc16c4d"
+}

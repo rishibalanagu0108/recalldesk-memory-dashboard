@@ -438,7 +438,7 @@ def get_memory_client(custom_instructions: str = None):
             db = SessionLocal()
             db_config = db.query(ConfigModel).filter(ConfigModel.key == "main").first()
             
-            if db_config:
+            if db_config and os.getenv("RECALLDESK_AUTH_MODE", "reviewer") == "reviewer":
                 json_config = db_config.value
                 
                 # Extract custom instructions from openmemory settings
@@ -468,6 +468,10 @@ def get_memory_client(custom_instructions: str = None):
             print(f"Warning: Error loading configuration from database: {e}")
             print("Using default configuration")
             # Continue with default configuration if database config can't be loaded
+
+        if os.getenv("RECALLDESK_AUTH_MODE", "reviewer") == "firebase":
+            # Account data must not persist in the process-local Mem0 SQLite history.
+            config["history_db_path"] = ":memory:"
 
         # Use custom_instructions parameter first, then fall back to database value
         instructions_to_use = custom_instructions or db_custom_instructions

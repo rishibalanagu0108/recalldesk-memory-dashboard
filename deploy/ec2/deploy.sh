@@ -37,7 +37,25 @@ exists() {
     docker container inspect "$1" >/dev/null 2>&1
 }
 
+firebase_required() {
+    grep -qx 'RECALLDESK_AUTH_MODE=firebase' "$env_file"
+}
+
+firebase_container() {
+    docker container inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$1" |
+        grep -qx 'RECALLDESK_AUTH_MODE=firebase'
+}
+
 restore_backup() {
+    # Once the environment requires personal accounts, an old shared-token
+    # container must never be restarted. Leave the service offline for repair.
+    local candidate="$container"
+    if exists "$backup"; then candidate="$backup"; fi
+    if firebase_required && ! firebase_container "$candidate"; then
+        if exists "$container"; then docker stop "$container" >/dev/null || true; fi
+        echo 'Rollback requires a Firebase-mode container; service remains offline.' >&2
+        return 1
+    fi
     if exists "$backup"; then
         if exists "$container"; then
             docker rm -f "$container" || return 1
@@ -51,6 +69,16 @@ restore_backup() {
         return 1
     fi
 }
+
+# Refuse recovery or deployment if the authorization configuration is missing.
+if [[ ! -s "$env_file" ]]; then
+    echo 'Deployment configuration is missing.' >&2
+    exit 1
+fi
+if exists "$container" && firebase_container "$container" && ! firebase_required; then
+    echo 'Cannot deploy reviewer mode over a Firebase-mode container.' >&2
+    exit 1
+fi
 
 # Recover from an interrupted earlier deployment before replacing anything.
 if exists "$backup"; then
