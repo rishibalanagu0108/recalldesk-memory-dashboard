@@ -1,0 +1,13 @@
+{
+  "task": "MU-07",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "a72ac199-b664-4dce-a93b-caea4073a8e8",
+  "human": "Rishik",
+  "reason": "User explicitly approved MU-07 and authorized the production cutover.",
+  "observed_at": "2026-12-26T08:14:51.495Z",
+  "source_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "config_hash": "d9c3d4726504c3a4531e2425deb808faffc74525dcb5556f9bb91c892f13da06",
+  "reviewed_proofs": "6dbc524ece4f330fa9aceb57a06ddf90978ad95694f0208a7cbd342197944119",
+  "hash": "20d40c58585803546dcb70ec2a17848f40017977495c1b01133aaff5dd1834a9"
+}

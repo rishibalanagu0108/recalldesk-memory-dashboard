@@ -1,0 +1,30 @@
+{
+  "task": "MU-08",
+  "gate": "regression",
+  "kind": "command",
+  "attempt": "543405ae-ccd6-43af-814e-658af7e99828",
+  "command": "cd api && python -m pytest -q",
+  "started_at": "2026-12-26T08:18:43.800Z",
+  "observed_at": "2026-12-26T08:19:53.421Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "...................................................................s     [100%]\r\n============================== warnings summary ===============================\r\napp\\schemas.py:54\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\schemas.py:54: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    @validator('created_at', pre=True)\r\n\r\ntests/test_integration.py::test_backend_authentication[/api/v1/stats/?user_id=test-reviewer]\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_upgrade_preserves_existing_demo_data\r\ntests/test_multi_user_schema.py::test_fresh_schema_enforces_identity_and_agent_key_constraints\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\ntests/test_multi_user_schema.py::test_startup_upgrades_unversioned_legacy_database\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\alembic\\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.\r\n    util.warn_deprecated(\r\n\r\ntests/test_integration.py::test_config_save_and_reset\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\routers\\config.py:342: PydanticDeprecatedSince20: The `dict` method is deprecated; use `model_dump` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/\r\n    current_config[\"openmemory\"].update(openmemory_config.dict(exclude_none=True))\r\n\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_post_messages_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_streamable_http_route_is_registered\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\fastapi\\openapi\\utils.py:295: UserWarning: Duplicate Operation ID handle_streamable_http_mcp__client_name__http__user_id__get for function handle_streamable_http at C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\mcp_server.py\r\n    warnings.warn(message, stacklevel=1)\r\n\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_sse_post_messages_route_is_registered\r\ntests/test_mcp_server.py::TestRouteRegistration::test_streamable_http_route_is_registered\r\n  C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\.venv\\Lib\\site-packages\\fastapi\\openapi\\utils.py:295: UserWarning: Duplicate Operation ID handle_agent_http_mcp_http_get for function handle_agent_http at C:\\Users\\shyam\\Documents\\Rishik's Projects\\recalldesk-memory-dashboard\\api\\app\\mcp_server.py\r\n    warnings.warn(message, stacklevel=1)\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n67 passed, 1 skipped, 16 warnings in 57.38s\r\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "3776b60cd89d8954dad8e768716244c6de39a57c",
+    "dirty": true
+  },
+  "source_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "before_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "config_hash": "cd510e1dd38a920dfa37eef3b6e0748f01ff42c6f4d973b9363d35787de39bf3",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "0d0cacf20e48841b1d0fac8349888a749a248c0803fb872353b1f6dcf447b862"
+}
