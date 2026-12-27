@@ -1,0 +1,13 @@
+{
+  "task": "MU-08",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "c35d0f66-cbac-4afd-a89c-ff893934f26d",
+  "human": "Rishik",
+  "reason": "Rishik confirmed review and approved the deployed release in chat after testing signed-out navigation to the sign-in page.",
+  "observed_at": "2026-12-27T12:35:03.780Z",
+  "source_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "config_hash": "75d278a3597319867003bb2fdcaae13be92c2580e002c4190388b139a845a904",
+  "reviewed_proofs": "cf9e7922acc04b0cc3ff33881a6c0252ce43a6575ca4d55c358be9cb6fdb9253",
+  "hash": "4b2ea407e6d970f6946a60fa7816601099b721fd3842dd209a349baae4b27980"
+}

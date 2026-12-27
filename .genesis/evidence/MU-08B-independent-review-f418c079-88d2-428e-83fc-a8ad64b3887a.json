@@ -1,0 +1,13 @@
+{
+  "task": "MU-08B",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "f418c079-88d2-428e-83fc-a8ad64b3887a",
+  "human": "Rishik",
+  "reason": "Rishik reviewed and approved the deployed release in chat, confirming signed-out visitors reach sign-in. Firebase cutover evidence is recorded in KNOWLEDGE-c2dc4c35.",
+  "observed_at": "2026-12-27T12:36:39.419Z",
+  "source_hash": "adef8815c071749097037c1619bfc0f3680c14c1507e130572ae53541c7a09c0",
+  "config_hash": "9fb381c8df115f0de8911b8514dc1e3d3726267466f4dc8c10cd53c4e905daee",
+  "reviewed_proofs": "7f40ec6f876517b3e10c861701dbf5a8b0042d7a29c59aca865fb34e4449fdd8",
+  "hash": "7856fd94ebf543f5d356eef8d2b117457638c5c208c8d2e6377ef23c5eae2c27"
+}
