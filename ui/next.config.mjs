@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: { position: "bottom-right" },
   ...(process.env.RECALLDESK_E2E === '1' ? {
     distDir: '.next-e2e',
     experimental: { cpus: 2 },

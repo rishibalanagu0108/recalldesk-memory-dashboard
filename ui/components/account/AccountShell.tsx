@@ -94,18 +94,20 @@ export function AccountShell({
           )}
         </main>
       ) : (
-        <>
+        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           <Navbar />
-          {logoutError && (
-            <p
-              role="alert"
-              className="bg-red-50 px-4 py-2 text-sm text-red-800"
-            >
-              {logoutError}
-            </p>
-          )}
-          <div className="min-h-0 flex-1 overflow-auto">{children}</div>
-        </>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {logoutError && (
+              <p
+                role="alert"
+                className="bg-red-50 px-4 py-2 text-sm text-red-800"
+              >
+                {logoutError}
+              </p>
+            )}
+            <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+          </div>
+        </div>
       )}
     </AccountContext.Provider>
   );

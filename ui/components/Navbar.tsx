@@ -1,7 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Layers, Blocks, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { LayoutDashboard, Layers, Blocks, RefreshCw, Menu } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CreateMemoryDialog } from "@/app/memories/components/CreateMemoryDialog";
@@ -15,6 +22,7 @@ import { useConfig } from "@/hooks/useConfig";
 
 export function Navbar() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
   const { personal, profile, logout } = useAccount();
 
   const memoriesApi = useMemoriesApi();
@@ -92,70 +100,114 @@ export function Navbar() {
     { href: "/settings", label: "Settings", icon: Settings },
   ];
 
-  return (
-    <header className="shrink-0 border-b bg-white">
-      <div className="container flex flex-wrap items-center justify-between gap-x-1 md:gap-x-6 lg:gap-x-8">
-        <Link
-          href="/"
-          className="flex h-14 items-center gap-2 font-semibold tracking-tight text-[15px] sm:text-base"
-        >
-          <Image
-            src="/logo.svg"
-            alt=""
-            width={24}
-            height={24}
-            className="rounded-md bg-primary p-1"
-          />
-          RecallDesk
-        </Link>
-        <nav
-          aria-label="Workspace"
-          className="order-last flex w-full justify-between gap-3 md:justify-start md:gap-4 overflow-x-auto md:order-none md:w-auto md:flex-1 lg:gap-6"
-        >
-          {links.map(({ href, label, icon: Icon }) => {
-            const active =
-              pathname === href ||
-              (href === "/memories" && pathname.startsWith("/memory/")) ||
-              (href === "/apps" && pathname.startsWith("/apps/"));
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className="flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-[13px] font-medium text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-primary md:h-16"
-              >
-                <Icon size={15} className="hidden lg:block" />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-1 sm:gap-2">
+  const brand = (
+    <Link
+      href="/"
+      onClick={() => setOpen(false)}
+      className="flex items-center gap-2 text-base font-semibold tracking-tight"
+    >
+      <Image
+        src="/logo.svg"
+        alt=""
+        width={25}
+        height={25}
+        className="rounded-md bg-primary p-1"
+      />
+      RecallDesk
+    </Link>
+  );
+
+  const navigation = (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <nav aria-label="Workspace" className="space-y-1">
+        {links.map(({ href, label, icon: Icon }) => {
+          const active =
+            pathname === href ||
+            (href === "/memories" && pathname.startsWith("/memory/")) ||
+            (href === "/apps" && pathname.startsWith("/apps/"));
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              aria-current={active ? "page" : undefined}
+              className="flex h-10 items-center gap-3 rounded-md px-3 font-medium text-muted-foreground hover:bg-slate-100 hover:text-foreground aria-[current=page]:bg-blue-50 aria-[current=page]:text-primary"
+            >
+              <Icon size={17} strokeWidth={1.8} />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto pt-6">
+        <div className="space-y-1 border-t pt-3">
+          {personal && (
+            <p
+              className="truncate px-3 py-2 text-xs text-muted-foreground"
+              title={profile?.email}
+            >
+              {profile?.email}
+            </p>
+          )}
           <Button
-            onClick={handleRefresh}
             variant="ghost"
-            size="sm"
-            aria-label="Refresh"
-            title="Refresh"
-            className="px-1.5 text-muted-foreground"
+            className="w-full justify-start gap-3 px-3 text-muted-foreground"
+            onClick={() => {
+              setOpen(false);
+              void handleRefresh();
+            }}
           >
-            <RefreshCw />
+            <RefreshCw /> Refresh
           </Button>
-          <CreateMemoryDialog />
           {personal && (
             <Button
               variant="ghost"
-              size="sm"
-              onClick={() => void logout()}
-              aria-label="Sign out"
-              title={profile?.email}
-              className="px-1.5 text-muted-foreground"
+              className="w-full justify-start gap-3 px-3 text-muted-foreground"
+              onClick={() => {
+                setOpen(false);
+                void logout();
+              }}
             >
-              <LogOut />
-              <span className="hidden xl:inline">Sign out</span>
+              <LogOut /> Sign out
             </Button>
           )}
         </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <header className="shrink-0 bg-white md:flex md:w-56 md:flex-col md:border-r md:bg-slate-50/60 lg:w-60">
+      <div className="flex h-16 items-center gap-3 border-b px-4 md:border-none md:px-6">
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Open navigation"
+              className="md:hidden"
+            >
+              <Menu />
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="left"
+            className="flex w-72 flex-col gap-6 p-4 md:hidden"
+            aria-describedby={undefined}
+          >
+            <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
+            {brand}
+            {navigation}
+          </SheetContent>
+        </Sheet>
+        {brand}
+        <div className="ml-auto md:hidden">
+          <CreateMemoryDialog />
+        </div>
+      </div>
+      <div className="hidden min-h-0 flex-1 flex-col gap-6 px-4 pb-4 pt-3 md:flex">
+        <CreateMemoryDialog />
+        {navigation}
       </div>
     </header>
   );
