@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/sheet";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreateMemoryDialog } from "@/app/memories/components/CreateMemoryDialog";
 import { useMemoriesApi } from "@/hooks/useMemoriesApi";
 import Image from "next/image";
 import { useStats } from "@/hooks/useStats";
@@ -131,7 +130,7 @@ export function Navbar() {
               href={href}
               onClick={() => setOpen(false)}
               aria-current={active ? "page" : undefined}
-              className="flex h-10 items-center gap-3 rounded-md px-3 font-medium text-muted-foreground hover:bg-slate-100 hover:text-foreground aria-[current=page]:bg-blue-50 aria-[current=page]:text-primary"
+              className="flex h-10 items-center gap-3 rounded-md px-3 font-medium text-muted-foreground hover:bg-slate-100 hover:text-foreground aria-[current=page]:bg-blue-100/60 aria-[current=page]:text-primary"
             >
               <Icon size={17} strokeWidth={1.8} />
               {label}
@@ -151,7 +150,7 @@ export function Navbar() {
           )}
           <Button
             variant="ghost"
-            className="w-full justify-start gap-3 px-3 text-muted-foreground"
+            className="w-full justify-start gap-3 px-3 text-muted-foreground font-normal"
             onClick={() => {
               setOpen(false);
               void handleRefresh();
@@ -162,7 +161,7 @@ export function Navbar() {
           {personal && (
             <Button
               variant="ghost"
-              className="w-full justify-start gap-3 px-3 text-muted-foreground"
+              className="w-full justify-start gap-3 px-3 text-muted-foreground font-normal"
               onClick={() => {
                 setOpen(false);
                 void logout();
@@ -201,12 +200,9 @@ export function Navbar() {
           </SheetContent>
         </Sheet>
         {brand}
-        <div className="ml-auto md:hidden">
-          <CreateMemoryDialog />
-        </div>
+
       </div>
-      <div className="hidden min-h-0 flex-1 flex-col gap-6 px-4 pb-4 pt-3 md:flex">
-        <CreateMemoryDialog />
+      <div className="hidden min-h-0 flex-1 flex-col px-4 pb-4 pt-4 md:flex">
         {navigation}
       </div>
     </header>

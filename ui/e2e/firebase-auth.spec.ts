@@ -99,7 +99,9 @@ test("personal dashboard signs in two accounts and manages an agent key lifecycl
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByText("Connection setup", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Connect an AI agent" })).toBeVisible({ timeout: 20000 });
-  await page.getByRole("banner").getByRole("button", { name: "Create Memory" }).click();
+  await expect(page.getByRole("button", { name: "Create Memory" })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Memories" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Create Memory" }).click();
   await page.getByRole("dialog").getByLabel("Memory", { exact: true }).fill("Carol private browser memory");
   await page.getByRole("button", { name: "Save Memory" }).click();
   await expect(page.getByText("Carol private browser memory", { exact: true })).toBeVisible();

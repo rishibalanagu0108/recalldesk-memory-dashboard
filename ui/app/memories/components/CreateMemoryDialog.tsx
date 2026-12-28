@@ -44,9 +44,9 @@ export function CreateMemoryDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" aria-label="Create Memory" className="px-2 sm:px-3">
+        <Button size="sm" aria-label="Create Memory" className="px-3">
           <GoPlus />
-          Create <span className="hidden sm:inline -ml-1">Memory</span>
+          Create Memory
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[525px] bg-white border-border">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { CreateMemoryDialog } from "./components/CreateMemoryDialog";
 import { MemoriesSection } from "@/app/memories/components/MemoriesSection";
 import { MemoryFilters } from "@/app/memories/components/MemoryFilters";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,7 +33,10 @@ export default function MemoriesPage() {
       />
       <main className="flex-1 py-6">
         <div className="container">
-          <h1 className="mb-6 text-base font-semibold tracking-tight">Memories</h1>
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <h1 className="text-xl font-semibold tracking-tight">Memories</h1>
+            <CreateMemoryDialog />
+          </div>
           <div className="mt-1 animate-fade-slide-down">
             <MemoryFilters />
           </div>

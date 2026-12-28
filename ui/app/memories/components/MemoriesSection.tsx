@@ -3,16 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Category, Client } from "../../../components/types";
 import { MemoryTable } from "./MemoryTable";
 import { MemoryPagination } from "./MemoryPagination";
-import { CreateMemoryDialog } from "./CreateMemoryDialog";
+import Link from "next/link";
+import { ArrowRight, Layers } from "lucide-react";
 import { PageSizeSelector } from "./PageSizeSelector";
 import { useMemoriesApi } from "@/hooks/useMemoriesApi";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MemoryTableSkeleton } from "@/skeleton/MemoryTableSkeleton";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store/store";
 
 export function MemoriesSection() {
   const router = useRouter();
+  const dashboard = usePathname() === "/";
   const searchParams = useSearchParams();
   const { fetchMemories } = useMemoriesApi();
   const creationVersion = useSelector(
@@ -104,24 +106,8 @@ export function MemoriesSection() {
           </>
         ) : (
           <div className="flex flex-col items-center justify-center py-14 text-center border-t">
-            <div className="mb-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-6 w-6 text-muted-foreground"
-              >
-                <path d="M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
-                <path d="M16 2v6h6"></path>
-                <path d="M12 18v-6"></path>
-                <path d="M9 15h6"></path>
-              </svg>
+            <div className="mb-4 rounded-xl bg-blue-50 p-3 text-primary">
+              <Layers size={22} strokeWidth={1.7} />
             </div>
             <h3 className="text-base font-medium">No memories found</h3>
             <p className="text-muted-foreground mt-1 mb-4">
@@ -129,7 +115,9 @@ export function MemoriesSection() {
               selectedCategory !== "all" ||
               selectedClient !== "all"
                 ? "Try adjusting your filters"
-                : "Create your first memory to see it here"}
+                : dashboard
+                  ? "Your saved memories will appear here."
+                  : "Use Create Memory to save your first note."}
             </p>
             {searchParams.get("search") ||
             selectedCategory !== "all" ||
@@ -144,9 +132,11 @@ export function MemoriesSection() {
               >
                 Clear Filters
               </Button>
-            ) : (
-              <CreateMemoryDialog />
-            )}
+            ) : dashboard ? (
+              <Link href="/memories" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
+                Go to Memories <ArrowRight size={15} />
+              </Link>
+            ) : null}
           </div>
         )}
       </div>
