@@ -1,5 +1,4 @@
-import React from "react";
-import { BiEdit } from "react-icons/bi";
+import { Blocks } from "lucide-react";
 import Image from "next/image";
 
 export const Icon = ({ source }: { source: string }) => {
@@ -16,76 +15,62 @@ export const Icon = ({ source }: { source: string }) => {
   );
 };
 
-export const constants = {
+const constants = {
   claude: {
     name: "Claude",
     icon: <Icon source="/images/claude.webp" />,
-    iconImage: "/images/claude.webp",
   },
   openmemory: {
     name: "OpenMemory",
     icon: <Icon source="/images/open-memory.svg" />,
-    iconImage: "/images/open-memory.svg",
   },
   cursor: {
     name: "Cursor",
     icon: <Icon source="/images/cursor.png" />,
-    iconImage: "/images/cursor.png",
   },
   cline: {
     name: "Cline",
     icon: <Icon source="/images/cline.png" />,
-    iconImage: "/images/cline.png",
   },
   roocline: {
     name: "Roo Cline",
     icon: <Icon source="/images/roocline.png" />,
-    iconImage: "/images/roocline.png",
   },
   windsurf: {
     name: "Windsurf",
     icon: <Icon source="/images/windsurf.png" />,
-    iconImage: "/images/windsurf.png",
   },
   witsy: {
     name: "Witsy",
     icon: <Icon source="/images/witsy.png" />,
-    iconImage: "/images/witsy.png",
   },
   enconvo: {
     name: "Enconvo",
     icon: <Icon source="/images/enconvo.png" />,
-    iconImage: "/images/enconvo.png",
   },
   augment: {
     name: "Augment",
     icon: <Icon source="/images/augment.png" />,
-    iconImage: "/images/augment.png",
-  },
-  default: {
-    name: "Default",
-    icon: <BiEdit size={18} className="ml-1" />,
-    iconImage: "/images/default.png",
   },
 };
 
-const SourceApp = ({ source }: { source: string }) => {
-  if (!constants[source as keyof typeof constants]) {
-    return (
-      <div className="flex items-center gap-2">
-        <BiEdit />
-        <span className="text-[13px] font-medium">{source}</span>
-      </div>
-    );
+export function appDisplay(source?: string | null) {
+  const key = source?.trim();
+  if (key && Object.prototype.hasOwnProperty.call(constants, key)) {
+    return constants[key as keyof typeof constants];
   }
-  return (
-    <div className="flex items-center gap-2">
-      {constants[source as keyof typeof constants].icon}
-      <span className="text-[13px] font-medium">
-        {constants[source as keyof typeof constants].name}
-      </span>
-    </div>
-  );
-};
+  return {
+    name: key || "Unknown app",
+    icon: <Blocks size={16} className="shrink-0 text-muted-foreground" />,
+  };
+}
 
-export default SourceApp;
+export default function SourceApp({ source }: { source?: string | null }) {
+  const { name, icon } = appDisplay(source);
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2 text-left">
+      {icon}
+      <span className="break-words text-[13px] font-medium">{name}</span>
+    </span>
+  );
+}

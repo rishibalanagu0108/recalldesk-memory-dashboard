@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
+import { useStats } from "@/hooks/useStats";
 import { useAppsApi } from "@/hooks/useAppsApi";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MemoryCard } from "./components/MemoryCard";
@@ -22,13 +23,13 @@ export default function AppDetailsPage() {
     fetchAppDetails,
     fetchAppMemories,
     fetchAppAccessedMemories,
-    fetchApps,
   } = useAppsApi();
   const selectedApp = useSelector((state: RootState) => state.apps.selectedApp);
 
+  const { fetchStats } = useStats();
   useEffect(() => {
-    fetchApps({});
-  }, [fetchApps]);
+    void fetchStats().catch((error) => console.error("Failed to load app names:", error));
+  }, [appId]);
 
   useEffect(() => {
     const loadData = async () => {

@@ -1,8 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Categories from "@/components/shared/categories";
 import Link from "next/link";
-import { constants } from "@/components/shared/source-app";
-import Image from "next/image";
+import SourceApp from "@/components/shared/source-app";
 interface MemoryCardProps {
   id: string;
   content: string;
@@ -91,20 +90,7 @@ export function MemoryCard({
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 bg-slate-100 px-3 py-1 rounded-lg">
                 <span className="text-sm text-muted-foreground">Created by:</span>
-                <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
-                  <Image
-                    src={
-                      constants[app_name as keyof typeof constants]
-                        ?.iconImage || ""
-                    }
-                    alt="OpenMemory"
-                    width={24}
-                    height={24}
-                  />
-                </div>
-                <p className="text-sm text-foreground font-semibold">
-                  {constants[app_name as keyof typeof constants]?.name}
-                </p>
+                <SourceApp source={app_name} />
               </div>
             </div>
           )}

@@ -109,6 +109,12 @@ test("personal dashboard signs in two accounts and manages an agent key lifecycl
   await page.getByLabel("Agent name").fill("Carol's agent");
   await page.getByRole("button", { name: "Register agent" }).click();
   await expect(page.getByRole("link", { name: "Carol's agent" })).toBeVisible();
+  await page.getByRole("link", { name: "Apps", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Carol's agent" })).toBeVisible();
+  await page.getByRole("link", { name: "View details for Carol's agent" }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Carol's agent" })).toBeVisible();
+  await page.getByRole("link", { name: "Agent keys", exact: true }).click();
   await page.getByLabel("Key name").fill("Carol key");
   await page.getByRole("checkbox", { name: "Write memories" }).check();
   await page.getByRole("button", { name: "Issue key" }).click();

@@ -5,12 +5,11 @@ import { ArrowLeft, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { AccessLog } from "./AccessLog";
-import Image from "next/image";
 import Categories from "@/components/shared/categories";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
-import { constants } from "@/components/shared/source-app";
+import SourceApp from "@/components/shared/source-app";
 import { RelatedMemories } from "./RelatedMemories";
 
 interface MemoryDetailsProps {
@@ -109,25 +108,7 @@ export function MemoryDetails({ memory_id }: MemoryDetailsProps) {
                         <span className="text-sm text-muted-foreground">
                           Created by:
                         </span>
-                        <div className="w-4 h-4 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
-                          <Image
-                            src={
-                              constants[
-                                memory?.app_name as keyof typeof constants
-                              ]?.iconImage || ""
-                            }
-                            alt="OpenMemory"
-                            width={24}
-                            height={24}
-                          />
-                        </div>
-                        <p className="text-sm text-foreground font-semibold">
-                          {
-                            constants[
-                              memory?.app_name as keyof typeof constants
-                            ]?.name
-                          }
-                        </p>
+                        <SourceApp source={memory?.app_name} />
                       </div>
                     </div>
                   </div>

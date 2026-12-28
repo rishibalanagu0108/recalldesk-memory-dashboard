@@ -2,11 +2,9 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PauseIcon, Loader2, PlayIcon } from "lucide-react";
 import { useAppsApi } from "@/hooks/useAppsApi";
-import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
 import { setAppDetails } from "@/store/appsSlice";
-import { BiEdit } from "react-icons/bi";
-import { constants } from "@/components/shared/source-app";
+import { appDisplay } from "@/components/shared/source-app";
 import { RootState } from "@/store/store";
 
 const capitalize = (str: string) => {
@@ -23,11 +21,9 @@ const AppDetailCard = ({
   const { updateAppDetails } = useAppsApi();
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
-  const apps = useSelector((state: RootState) => state.apps.apps);
+  const apps = useSelector((state: RootState) => state.profile.apps);
   const currentApp = apps.find((app: any) => app.id === appId);
-  const appConfig = currentApp
-    ? constants[currentApp.name as keyof typeof constants] || constants.default
-    : constants.default;
+  const appConfig = appDisplay(currentApp?.name);
 
   const handlePauseAccess = async () => {
     setIsLoading(true);
@@ -53,25 +49,10 @@ const AppDetailCard = ({
     <div>
       <div className="bg-white border w-full lg:w-[320px] border-border rounded-xl mb-6">
         <div className="flex items-center gap-2 mb-4 bg-slate-50 rounded-t-xl p-3">
-          <div className="w-5 h-5 flex items-center justify-center">
-            {appConfig.iconImage ? (
-              <div>
-                <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
-                  <Image
-                    src={appConfig.iconImage}
-                    alt={appConfig.name}
-                    width={40}
-                    height={40}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="w-5 h-5 flex items-center justify-center bg-slate-100 rounded-full">
-                <BiEdit className="w-4 h-4 text-muted-foreground" />
-              </div>
-            )}
-          </div>
-          <h2 className="text-md font-semibold">{appConfig.name}</h2>
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted">
+            {appConfig.icon}
+          </span>
+          <h2 className="text-md font-semibold break-words min-w-0">{appConfig.name}</h2>
         </div>
 
         <div className="space-y-4 p-3">

@@ -7,9 +7,8 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 
-import { constants } from "@/components/shared/source-app";
+import { appDisplay } from "@/components/shared/source-app";
 import { App } from "@/store/appsSlice";
-import Image from "next/image";
 import Link from "next/link";
 
 interface AppCardProps {
@@ -17,31 +16,17 @@ interface AppCardProps {
 }
 
 export function AppCard({ app }: AppCardProps) {
-  const appConfig =
-    constants[app.name as keyof typeof constants] || constants.default;
+  const appConfig = appDisplay(app.name);
   const isActive = app.is_active;
 
   return (
     <Card className="bg-white text-foreground border-border">
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2">
-          <div className="relative z-10 rounded-full overflow-hidden bg-slate-100 w-6 h-6 flex items-center justify-center flex-shrink-0">
-            {appConfig.iconImage ? (
-              <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
-                <Image
-                  src={appConfig.iconImage}
-                  alt={appConfig.name}
-                  width={28}
-                  height={28}
-                />
-              </div>
-            ) : (
-              <div className="w-6 h-6 flex items-center justify-center">
-                {appConfig.icon}
-              </div>
-            )}
-          </div>
-          <h2 className="text-base font-semibold">{appConfig.name}</h2>
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted">
+            {appConfig.icon}
+          </span>
+          <h2 className="text-base font-semibold break-words min-w-0">{appConfig.name}</h2>
         </div>
       </CardHeader>
       <CardContent className="pb-4 my-1">
@@ -77,6 +62,7 @@ export function AppCard({ app }: AppCardProps) {
         </div>
         <Link
           href={`/apps/${app.id}`}
+          aria-label={`View details for ${appConfig.name}`}
           className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
           View details <ArrowRight size={14} />

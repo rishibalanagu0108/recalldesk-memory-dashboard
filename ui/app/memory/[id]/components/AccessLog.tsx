@@ -1,7 +1,7 @@
 import { Activity } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemoriesApi } from "@/hooks/useMemoriesApi";
-import { constants } from "@/components/shared/source-app";
+import { appDisplay } from "@/components/shared/source-app";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 
@@ -66,9 +66,7 @@ export function AccessLog({ memoryId }: AccessLogProps) {
       ) : (
         <ul className="max-h-[450px] divide-y overflow-y-auto">
           {accessEntries.map((entry: AccessLogEntry) => {
-            const name =
-              constants[entry.app_name as keyof typeof constants]?.name ??
-              entry.app_name;
+            const { name } = appDisplay(entry.app_name);
             const date = new Date(
               /Z$|[+-]\d{2}:\d{2}$/.test(entry.accessed_at)
                 ? entry.accessed_at
