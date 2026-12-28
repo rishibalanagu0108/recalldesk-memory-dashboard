@@ -107,10 +107,10 @@ export function MemoryTable() {
   };
 
   return (
-    <div className="rounded-md border">
+    <div className="overflow-hidden rounded-xl border">
       <Table className="">
         <TableHeader>
-          <TableRow className="bg-slate-50 hover:bg-slate-50">
+          <TableRow className="bg-[#f6f8f6] hover:bg-[#f6f8f6]">
             <TableHead className="w-[50px] pl-4">
               <Checkbox
                 className="data-[state=checked]:border-primary border-input"

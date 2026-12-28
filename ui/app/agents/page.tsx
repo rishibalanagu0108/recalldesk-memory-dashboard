@@ -181,7 +181,7 @@ export default function AgentsPage() {
       )}
       {secret && (
         <section
-          className="rounded-lg border border-blue-200 bg-blue-50 p-5 space-y-3"
+          className="rounded-lg border border-border bg-[hsl(var(--tint))] p-5 space-y-3"
           aria-label="New API key"
         >
           <div className="flex items-center justify-between gap-2">
@@ -248,7 +248,9 @@ export default function AgentsPage() {
             {!ready ? (
               <p className="text-sm text-muted-foreground">Loading agents…</p>
             ) : agents.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No agents registered yet.</p>
+              <p className="text-sm text-muted-foreground">
+                No agents registered yet.
+              </p>
             ) : (
               <ul className="space-y-2">
                 {agents.map((agent) => (
@@ -261,7 +263,9 @@ export default function AgentsPage() {
                     </Link>
                     <span
                       className={
-                        agent.is_active ? "text-emerald-700" : "text-muted-foreground"
+                        agent.is_active
+                          ? "text-emerald-700"
+                          : "text-muted-foreground"
                       }
                     >
                       {agent.is_active ? "Active" : "Paused"}
@@ -322,7 +326,7 @@ export default function AgentsPage() {
                   >
                     <input
                       type="checkbox"
-                      className="accent-violet-500"
+                      className="accent-primary"
                       checked={permissions[scope]}
                       onChange={(e) =>
                         setPermissions({
@@ -405,7 +409,12 @@ export default function AgentsPage() {
                           : "Active"}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {formatDate(key.last_used_at)}
+                      {key.last_used_at
+                        ? new Date(key.last_used_at).toLocaleString(undefined, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })
+                        : "Never"}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {formatDate(key.expires_at)}

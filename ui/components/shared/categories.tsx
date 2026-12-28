@@ -126,7 +126,7 @@ const getColor = (label: string): string => {
     return "text-sky-700 bg-sky-500/10 border-sky-500/20";
   if (l.includes("personal") || l.includes("life"))
     return "text-yellow-700 bg-yellow-500/10 border-yellow-500/20";
-  return "text-blue-700 bg-blue-500/10 border-blue-500/20";
+  return "text-primary bg-[hsl(var(--tint))] border-primary/15";
 };
 
 const Categories = ({

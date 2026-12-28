@@ -1,0 +1,30 @@
+{
+  "task": "UI-05",
+  "gate": "types",
+  "kind": "command",
+  "attempt": "ee5644d2-68d2-4535-968b-d016b7a82c3b",
+  "command": "node ui/node_modules/typescript/bin/tsc --incremental false --noEmit -p ui",
+  "started_at": "2026-12-28T18:36:14.136Z",
+  "observed_at": "2026-12-28T18:36:26.574Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "98f4a66493f89d805f1f296f1a854c94972f609d",
+    "dirty": true
+  },
+  "source_hash": "9a31bc3428557e79a22ed157430057e11946be7e9451a00eeebc0bd41ea860f0",
+  "before_hash": "9a31bc3428557e79a22ed157430057e11946be7e9451a00eeebc0bd41ea860f0",
+  "config_hash": "1c0a7bc675392dba579ac51ddb4f103185a40f492684b54962d9aa0ddcbaeeef",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "1718359a5d0aec16b5c41d0e8f6488714f9105c64e2f5ed22384f8fe79160d03"
+}

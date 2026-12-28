@@ -1,10 +1,9 @@
-import Image from "next/image";
+import { Activity } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMemoriesApi } from "@/hooks/useMemoriesApi";
 import { constants } from "@/components/shared/source-app";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface AccessLogEntry {
   id: string;
@@ -19,98 +18,82 @@ interface AccessLogProps {
 export function AccessLog({ memoryId }: AccessLogProps) {
   const { fetchAccessLogs } = useMemoriesApi();
   const accessEntries = useSelector(
-    (state: RootState) => state.memories.accessLogs
+    (state: RootState) => state.memories.accessLogs,
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const loadAccessLogs = async () => {
+      setFailed(false);
+      setIsLoading(true);
       try {
         await fetchAccessLogs(memoryId);
-      } catch (error) {
-        console.error("Failed to fetch access logs:", error);
+      } catch {
+        setFailed(true);
       } finally {
         setIsLoading(false);
       }
     };
 
     loadAccessLogs();
-  }, []);
+  }, [memoryId]);
 
-  if (isLoading) {
+  if (isLoading || failed) {
     return (
       <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden bg-slate-50 text-foreground p-6">
-        <p className="text-center text-muted-foreground">Loading access logs...</p>
+        <p className="text-center text-muted-foreground">
+          {failed ? "Could not load access history." : "Loading access logs..."}
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden bg-white border border-border text-foreground pb-1">
-      <div className="px-6 py-4 flex justify-between items-center bg-slate-50 border-b border-border">
+    <section className="overflow-hidden rounded-xl border">
+      <div className="flex items-center gap-2 border-b bg-[#f8faf8] px-5 py-4">
+        <Activity size={17} className="text-primary" />
         <h2 className="font-semibold">Access Log</h2>
-        {/* <button className="px-3 py-1 text-sm rounded-lg border border-[#ff5533] text-[#ff5533] flex items-center gap-2 hover:bg-[#ff5533]/10 transition-colors">
-          <PauseIcon size={18} />
-          <span>Pause Access</span>
-        </button> */}
+        <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+          {accessEntries.length}{" "}
+          {accessEntries.length === 1 ? "entry" : "entries"}
+        </span>
       </div>
-
-      <ScrollArea className="p-6 max-h-[450px]">
-        {accessEntries.length === 0 && (
-          <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden min-h-[110px] flex items-center justify-center text-foreground p-6">
-            <p className="text-center text-muted-foreground">
-              No access logs available
-            </p>
-          </div>
-        )}
-        <ul className="space-y-8">
-          {accessEntries.map((entry: AccessLogEntry, index: number) => {
-            const appConfig =
-              constants[entry.app_name as keyof typeof constants] ||
-              constants.default;
-
+      {accessEntries.length === 0 ? (
+        <p className="px-5 py-6 text-muted-foreground">
+          No access recorded yet.
+        </p>
+      ) : (
+        <ul className="max-h-[450px] divide-y overflow-y-auto">
+          {accessEntries.map((entry: AccessLogEntry) => {
+            const name =
+              constants[entry.app_name as keyof typeof constants]?.name ??
+              entry.app_name;
+            const date = new Date(
+              /Z$|[+-]\d{2}:\d{2}$/.test(entry.accessed_at)
+                ? entry.accessed_at
+                : entry.accessed_at + "Z",
+            );
             return (
-              <li key={entry.id} className="relative flex items-start gap-4">
-                <div className="relative z-10 rounded-full overflow-hidden bg-slate-100 w-8 h-8 flex items-center justify-center flex-shrink-0">
-                  {appConfig.iconImage ? (
-                    <Image
-                      src={appConfig.iconImage}
-                      alt={`${appConfig.name} icon`}
-                      width={30}
-                      height={30}
-                      className="w-8 h-8 object-contain"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 flex items-center justify-center">
-                      {appConfig.icon}
-                    </div>
-                  )}
-                </div>
-
-                {index < accessEntries.length - 1 && (
-                  <div className="absolute left-4 top-6 bottom-0 w-[1px] h-[calc(100%+1rem)] bg-slate-200 transform -translate-x-1/2"></div>
-                )}
-
-                <div className="flex flex-col">
-                  <span className="font-medium">{appConfig.name}</span>
-                  <span className="text-muted-foreground text-sm">
-                    {new Date(entry.accessed_at + "Z").toLocaleDateString(
-                      "en-US",
-                      {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                        hour: "numeric",
-                        minute: "numeric",
-                      }
-                    )}
-                  </span>
-                </div>
+              <li
+                key={entry.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3"
+              >
+                <span className="font-medium">{name}</span>
+                <time
+                  className="text-xs tabular-nums text-muted-foreground"
+                  dateTime={entry.accessed_at}
+                >
+                  {date.toLocaleString(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "medium",
+                  })}
+                </time>
               </li>
             );
           })}
         </ul>
-      </ScrollArea>
-    </div>
+      )}
+    </section>
   );
 }

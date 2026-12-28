@@ -17,7 +17,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 3873799fef7cfcf6aff243f5ce4b448bb7d982ff37afdaac8c1e24204fcd234b. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 39c259f3107ac1785560a0132180bb7cf9f87b7914c080f0cd0321e638801322. Use --since only after receiving that full packet; kickoff is not the packet.
 - KNOWLEDGE-c2dc4c35: MU-08B production Firebase cutover verified
 - KNOWLEDGE-d5730b2d: MU-08 private production deployment verified
 - KNOWLEDGE-8cf05c91: MU-08 reviewer release preflight passed

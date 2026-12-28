@@ -106,7 +106,7 @@ export function MemoriesSection() {
           </>
         ) : (
           <div className="flex flex-col items-center justify-center py-14 text-center border-t">
-            <div className="mb-4 rounded-xl bg-blue-50 p-3 text-primary">
+            <div className="mb-4 rounded-xl bg-[hsl(var(--tint))] p-3 text-primary">
               <Layers size={22} strokeWidth={1.7} />
             </div>
             <h3 className="text-base font-medium">No memories found</h3>

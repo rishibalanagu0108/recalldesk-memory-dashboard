@@ -86,6 +86,7 @@ export function Navbar() {
 
   const handleRefresh = async () => {
     const fetchers = getFetchersForPath(pathname);
+    window.dispatchEvent(new Event("recalldesk:refresh"));
     await Promise.allSettled(fetchers.map((fn) => fn()));
   };
 
@@ -130,7 +131,7 @@ export function Navbar() {
               href={href}
               onClick={() => setOpen(false)}
               aria-current={active ? "page" : undefined}
-              className="flex h-10 items-center gap-3 rounded-md px-3 font-medium text-muted-foreground hover:bg-slate-100 hover:text-foreground aria-[current=page]:bg-blue-100/60 aria-[current=page]:text-primary"
+              className="flex h-10 items-center gap-3 rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:bg-[hsl(var(--tint))] aria-[current=page]:text-primary"
             >
               <Icon size={17} strokeWidth={1.8} />
               {label}
@@ -176,7 +177,7 @@ export function Navbar() {
   );
 
   return (
-    <header className="shrink-0 bg-white md:flex md:w-56 md:flex-col md:border-r md:bg-slate-50/60 lg:w-60">
+    <header className="shrink-0 bg-white md:flex md:w-56 md:flex-col md:border-r md:bg-[#f6f8f6] lg:w-60">
       <div className="flex h-16 items-center gap-3 border-b px-4 md:border-none md:px-6">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -200,7 +201,6 @@ export function Navbar() {
           </SheetContent>
         </Sheet>
         {brand}
-
       </div>
       <div className="hidden min-h-0 flex-1 flex-col px-4 pb-4 pt-4 md:flex">
         {navigation}
