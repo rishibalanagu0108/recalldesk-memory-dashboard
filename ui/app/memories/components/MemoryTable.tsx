@@ -54,7 +54,7 @@ export function MemoryTable() {
   const router = useRouter();
   const dispatch = useDispatch();
   const selectedMemoryIds = useSelector(
-    (state: RootState) => state.memories.selectedMemoryIds
+    (state: RootState) => state.memories.selectedMemoryIds,
   );
   const memories = useSelector((state: RootState) => state.memories.memories);
 
@@ -110,46 +110,47 @@ export function MemoryTable() {
     <div className="rounded-md border">
       <Table className="">
         <TableHeader>
-          <TableRow className="bg-zinc-800 hover:bg-zinc-800">
+          <TableRow className="bg-slate-50 hover:bg-slate-50">
             <TableHead className="w-[50px] pl-4">
               <Checkbox
-                className="data-[state=checked]:border-primary border-zinc-500/50"
+                className="data-[state=checked]:border-primary border-input"
+                aria-label="Select all memories"
                 checked={isAllSelected}
                 data-state={
                   isPartiallySelected
                     ? "indeterminate"
                     : isAllSelected
-                    ? "checked"
-                    : "unchecked"
+                      ? "checked"
+                      : "unchecked"
                 }
                 onCheckedChange={handleSelectAll}
               />
             </TableHead>
-            <TableHead className="border-zinc-700">
-              <div className="flex items-center min-w-[600px]">
+            <TableHead className="border-border">
+              <div className="flex items-center min-w-[280px]">
                 <HiMiniRectangleStack className="mr-1" />
                 Memory
               </div>
             </TableHead>
-            <TableHead className="border-zinc-700">
+            <TableHead className="border-border">
               <div className="flex items-center">
                 <PiSwatches className="mr-1" size={15} />
                 Categories
               </div>
             </TableHead>
-            <TableHead className="w-[140px] border-zinc-700">
+            <TableHead className="w-[140px] border-border">
               <div className="flex items-center">
                 <GoPackage className="mr-1" />
                 Source App
               </div>
             </TableHead>
-            <TableHead className="w-[140px] border-zinc-700">
+            <TableHead className="w-[140px] border-border">
               <div className="flex items-center w-full justify-center">
                 <CiCalendar className="mr-1" size={16} />
                 Created On
               </div>
             </TableHead>
-            <TableHead className="text-right border-zinc-700 flex justify-center">
+            <TableHead className="text-right border-border">
               <div className="flex items-center justify-end">
                 <MoreHorizontal className="h-4 w-4 mr-2" />
               </div>
@@ -160,15 +161,16 @@ export function MemoryTable() {
           {memories.map((memory) => (
             <TableRow
               key={memory.id}
-              className={`hover:bg-zinc-900/50 ${
+              className={`hover:bg-slate-50 ${
                 memory.state === "paused" || memory.state === "archived"
-                  ? "text-zinc-400"
+                  ? "text-muted-foreground"
                   : ""
               } ${isLoading ? "animate-pulse opacity-50" : ""}`}
             >
               <TableCell className="pl-4">
                 <Checkbox
-                  className="data-[state=checked]:border-primary border-zinc-500/50"
+                  className="data-[state=checked]:border-primary border-input"
+                  aria-label="Select memory"
                   checked={selectedMemoryIds.includes(memory.id)}
                   onCheckedChange={(checked) =>
                     handleSelectMemory(memory.id, checked as boolean)
@@ -180,17 +182,12 @@ export function MemoryTable() {
                   <TooltipProvider>
                     <Tooltip delayDuration={0}>
                       <TooltipTrigger asChild>
-                        <div
+                        <button
                           onClick={() => handleMemoryClick(memory.id)}
-                          className={`font-medium ${
-                            memory.state === "paused" ||
-                            memory.state === "archived"
-                              ? "text-zinc-400"
-                              : "text-white"
-                          } cursor-pointer`}
+                          className="text-muted-foreground hover:text-primary text-left break-words"
                         >
                           {memory.memory}
-                        </div>
+                        </button>
                       </TooltipTrigger>
                       <TooltipContent>
                         <p>
@@ -204,12 +201,12 @@ export function MemoryTable() {
                     </Tooltip>
                   </TooltipProvider>
                 ) : (
-                  <div
+                  <button
                     onClick={() => handleMemoryClick(memory.id)}
-                    className={`font-medium text-white cursor-pointer`}
+                    className="hover:text-primary break-words text-left"
                   >
                     {memory.memory}
-                  </div>
+                  </button>
                 )}
               </TableCell>
               <TableCell className="">
@@ -229,16 +226,21 @@ export function MemoryTable() {
               <TableCell className="w-[140px] text-center">
                 {formatDate(memory.created_at)}
               </TableCell>
-              <TableCell className="text-right flex justify-center">
+              <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Memory actions"
+                      className="h-8 w-8"
+                    >
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="bg-zinc-900 border-zinc-800"
+                    className="bg-white border-border"
                   >
                     <DropdownMenuItem
                       className="cursor-pointer"
@@ -284,7 +286,7 @@ export function MemoryTable() {
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
-                      className="cursor-pointer text-red-500 focus:text-red-500"
+                      className="cursor-pointer text-red-700 focus:text-red-700"
                       onClick={() => handleDeleteMemory(memory.id)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />

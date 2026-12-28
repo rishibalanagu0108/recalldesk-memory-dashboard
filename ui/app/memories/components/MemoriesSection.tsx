@@ -15,7 +15,9 @@ export function MemoriesSection() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { fetchMemories } = useMemoriesApi();
-  const creationVersion = useSelector((state: RootState) => state.memories.creationVersion);
+  const creationVersion = useSelector(
+    (state: RootState) => state.memories.creationVersion,
+  );
   const [memories, setMemories] = useState<any[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -24,7 +26,7 @@ export function MemoriesSection() {
   const currentPage = Number(searchParams.get("page")) || 1;
   const itemsPerPage = Number(searchParams.get("size")) || 10;
   const [selectedCategory, setSelectedCategory] = useState<Category | "all">(
-    "all"
+    "all",
   );
   const [selectedClient, setSelectedClient] = useState<Client | "all">("all");
 
@@ -36,7 +38,7 @@ export function MemoriesSection() {
         const result = await fetchMemories(
           searchQuery,
           currentPage,
-          itemsPerPage
+          itemsPerPage,
         );
         setMemories(result.memories);
         setTotalItems(result.total);
@@ -68,10 +70,10 @@ export function MemoriesSection() {
     return (
       <div className="w-full bg-transparent">
         <MemoryTableSkeleton />
-        <div className="flex items-center justify-between mt-4">
-          <div className="h-8 w-32 bg-zinc-800 rounded animate-pulse" />
-          <div className="h-8 w-48 bg-zinc-800 rounded animate-pulse" />
-          <div className="h-8 w-32 bg-zinc-800 rounded animate-pulse" />
+        <div className="flex flex-wrap gap-3 items-center justify-between mt-4">
+          <div className="h-8 w-32 bg-slate-50 rounded animate-pulse" />
+          <div className="h-8 w-48 bg-slate-50 rounded animate-pulse" />
+          <div className="h-8 w-32 bg-slate-50 rounded animate-pulse" />
         </div>
       </div>
     );
@@ -83,15 +85,15 @@ export function MemoriesSection() {
         {memories.length > 0 ? (
           <>
             <MemoryTable />
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex flex-wrap gap-3 items-center justify-between mt-4">
               <PageSizeSelector
                 pageSize={itemsPerPage}
                 onPageSizeChange={handlePageSizeChange}
               />
-              <div className="text-sm text-zinc-500 mr-2">
+              <div className="text-sm text-muted-foreground mr-2">
                 Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
                 {Math.min(currentPage * itemsPerPage, totalItems)} of{" "}
-                {totalItems} memories
+                {totalItems} {totalItems === 1 ? "memory" : "memories"}
               </div>
               <MemoryPagination
                 currentPage={currentPage}
@@ -101,8 +103,8 @@ export function MemoriesSection() {
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="rounded-full bg-zinc-800 p-3 mb-4">
+          <div className="flex flex-col items-center justify-center py-14 text-center border-t">
+            <div className="mb-3">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -113,7 +115,7 @@ export function MemoriesSection() {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-6 w-6 text-zinc-400"
+                className="h-6 w-6 text-muted-foreground"
               >
                 <path d="M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path>
                 <path d="M16 2v6h6"></path>
@@ -121,16 +123,21 @@ export function MemoriesSection() {
                 <path d="M9 15h6"></path>
               </svg>
             </div>
-            <h3 className="text-lg font-medium">No memories found</h3>
-            <p className="text-zinc-400 mt-1 mb-4">
-              {selectedCategory !== "all" || selectedClient !== "all"
+            <h3 className="text-base font-medium">No memories found</h3>
+            <p className="text-muted-foreground mt-1 mb-4">
+              {searchParams.get("search") ||
+              selectedCategory !== "all" ||
+              selectedClient !== "all"
                 ? "Try adjusting your filters"
                 : "Create your first memory to see it here"}
             </p>
-            {selectedCategory !== "all" || selectedClient !== "all" ? (
+            {searchParams.get("search") ||
+            selectedCategory !== "all" ||
+            selectedClient !== "all" ? (
               <Button
                 variant="outline"
                 onClick={() => {
+                  router.push("/memories");
                   setSelectedCategory("all");
                   setSelectedClient("all");
                 }}

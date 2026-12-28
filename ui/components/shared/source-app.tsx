@@ -4,8 +4,14 @@ import Image from "next/image";
 
 export const Icon = ({ source }: { source: string }) => {
   return (
-    <div className="w-4 h-4 rounded-full bg-zinc-700 flex items-center justify-center overflow-hidden -mr-1">
-      <Image src={source} alt={source} width={40} height={40} />
+    <div className="w-4 h-4 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden -mr-1">
+      <Image
+        src={source}
+        alt=""
+        width={16}
+        height={16}
+        className={source.endsWith(".svg") ? "invert" : ""}
+      />
     </div>
   );
 };
@@ -66,16 +72,16 @@ export const constants = {
 const SourceApp = ({ source }: { source: string }) => {
   if (!constants[source as keyof typeof constants]) {
     return (
-      <div>
+      <div className="flex items-center gap-2">
         <BiEdit />
-        <span className="text-sm font-semibold">{source}</span>
+        <span className="text-[13px] font-medium">{source}</span>
       </div>
     );
   }
   return (
     <div className="flex items-center gap-2">
       {constants[source as keyof typeof constants].icon}
-      <span className="text-sm font-semibold">
+      <span className="text-[13px] font-medium">
         {constants[source as keyof typeof constants].name}
       </span>
     </div>

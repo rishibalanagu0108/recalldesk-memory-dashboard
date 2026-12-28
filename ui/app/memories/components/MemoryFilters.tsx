@@ -22,7 +22,7 @@ import { clearFilters } from "@/store/filtersSlice";
 export function MemoryFilters() {
   const dispatch = useDispatch();
   const selectedMemoryIds = useSelector(
-    (state: RootState) => state.memories.selectedMemoryIds
+    (state: RootState) => state.memories.selectedMemoryIds,
   );
   const { deleteMemories, updateMemoryState, fetchMemories } = useMemoriesApi();
   const router = useRouter();
@@ -66,18 +66,16 @@ export function MemoryFilters() {
 
   // add debounce
   const handleSearch = debounce(async (query: string) => {
-    router.push(`/memories?search=${query}`);
+    router.push(`/memories?search=${encodeURIComponent(query)}`);
   }, 500);
 
   useEffect(() => {
     // if the url has a search param, set the input value to the search param
-    if (searchParams.get("search")) {
-      if (inputRef.current) {
-        inputRef.current.value = searchParams.get("search") || "";
-        inputRef.current.focus();
-      }
+    if (inputRef.current) {
+      inputRef.current.value = searchParams.get("search") || "";
+      if (searchParams.get("search")) inputRef.current.focus();
     }
-  }, []);
+  }, [searchParams]);
 
   const handleClearAllFilters = async () => {
     dispatch(clearFilters());
@@ -89,22 +87,23 @@ export function MemoryFilters() {
     activeFilters.selectedCategories.length > 0;
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 mb-4">
-      <div className="relative flex-1">
-        <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+    <div className="flex flex-wrap items-center gap-3 mb-4">
+      <div className="relative w-full md:flex-1 min-w-[180px]">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={inputRef}
           placeholder="Search memories..."
-          className="pl-8 bg-zinc-950 border-zinc-800 max-w-[500px]"
+          className="pl-9"
+          aria-label="Search memories"
           onChange={(e) => handleSearch(e.target.value)}
         />
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 w-full md:w-auto">
         <FilterComponent />
         {hasActiveFilters && (
           <Button
             variant="outline"
-            className="bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+            className="bg-white text-slate-700 hover:bg-slate-50"
             onClick={handleClearAllFilters}
           >
             Clear Filters
@@ -116,14 +115,14 @@ export function MemoryFilters() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="border-zinc-700/50 bg-zinc-900 hover:bg-zinc-800"
+                  className="border-border bg-white hover:bg-slate-50"
                 >
                   Actions
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="bg-zinc-900 border-zinc-800"
+                className="bg-white border-border"
               >
                 <DropdownMenuItem onClick={handleArchiveSelected}>
                   <Archive className="mr-2 h-4 w-4" />
@@ -139,7 +138,7 @@ export function MemoryFilters() {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={handleDeleteSelected}
-                  className="text-red-500"
+                  className="text-red-700"
                 >
                   <FiTrash2 className="mr-2 h-4 w-4" />
                   Delete Selected

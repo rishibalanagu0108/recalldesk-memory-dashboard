@@ -44,21 +44,15 @@ export function CreateMemoryDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="bg-primary hover:bg-primary/90 text-white"
-        >
+        <Button size="sm" aria-label="Create Memory" className="px-2 sm:px-3">
           <GoPlus />
-          Create Memory
+          Create <span className="hidden sm:inline -ml-1">Memory</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[525px] bg-zinc-900 border-zinc-800">
+      <DialogContent className="sm:max-w-[525px] bg-white border-border">
         <DialogHeader>
           <DialogTitle>Create New Memory</DialogTitle>
-          <DialogDescription>
-            Add a new memory to RecallDesk
-          </DialogDescription>
+          <DialogDescription>Add a new memory to RecallDesk</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
@@ -67,7 +61,7 @@ export function CreateMemoryDialog() {
               ref={textRef}
               id="memory"
               placeholder="e.g., Lives in San Francisco"
-              className="bg-zinc-950 border-zinc-800 min-h-[150px]"
+              className="bg-white border-border min-h-[150px]"
             />
           </div>
         </div>

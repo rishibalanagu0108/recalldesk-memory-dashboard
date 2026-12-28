@@ -32,7 +32,7 @@ export function AppGrid() {
 
   if (apps.length === 0) {
     return (
-      <div className="text-center text-zinc-500 py-8">
+      <div className="text-center text-muted-foreground py-8">
         No apps found matching your filters
       </div>
     );

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Link2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAccount } from "@/components/account/account-context";
@@ -18,30 +18,6 @@ const clientTabs = [
   { key: "enconvo", label: "Enconvo", icon: "/images/enconvo.png" },
   { key: "augment", label: "Augment", icon: "/images/augment.png" },
 ];
-
-const colorGradientMap: { [key: string]: string } = {
-  claude:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(239,108,60,0.3),_rgba(239,108,60,0))] data-[state=active]:border-[#EF6C3C]",
-  cline:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(112,128,144,0.3),_rgba(112,128,144,0))] data-[state=active]:border-[#708090]",
-  cursor:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(255,255,255,0.08),_rgba(255,255,255,0))] data-[state=active]:border-[#708090]",
-  roocline:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(45,32,92,0.8),_rgba(45,32,92,0))] data-[state=active]:border-[#7E3FF2]",
-  windsurf:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(0,176,137,0.3),_rgba(0,176,137,0))] data-[state=active]:border-[#00B089]",
-  witsy:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(33,135,255,0.3),_rgba(33,135,255,0))] data-[state=active]:border-[#2187FF]",
-  enconvo:
-    "data-[state=active]:bg-[linear-gradient(to_top,_rgba(126,63,242,0.3),_rgba(126,63,242,0))] data-[state=active]:border-[#7E3FF2]",
-};
-
-const getColorGradient = (color: string) => {
-  if (colorGradientMap[color]) {
-    return colorGradientMap[color];
-  }
-  return "data-[state=active]:bg-[linear-gradient(to_top,_rgba(126,63,242,0.3),_rgba(126,63,242,0))] data-[state=active]:border-[#7E3FF2]";
-};
 
 const allTabs = [{ key: "mcp", label: "MCP Link", icon: "🔗" }, ...clientTabs];
 
@@ -84,15 +60,35 @@ export const Install = () => {
   };
 
   if (personal) {
-    return <section className="rounded-xl border border-zinc-800 p-5 space-y-3"><h2 className="text-xl font-semibold">Connect an AI agent</h2><p className="text-sm text-zinc-400">Register an agent and create a scoped key to connect it to your memory workspace.</p><code className="block break-all text-sm text-violet-300">{hostedMcp ? `${hostedMcp}/mcp/http` : "/mcp/http"}</code><Link href="/agents" className="inline-flex text-sm text-violet-400 hover:underline">Manage agent keys</Link></section>;
+    return (
+      <section className="py-2 space-y-3">
+        <h2 className="text-base font-semibold">Connect an AI agent</h2>
+        <p className="text-muted-foreground">
+          Register an agent and create a scoped key to connect it to your memory
+          workspace.
+        </p>
+        <code className="block break-all bg-muted p-3 rounded">
+          {hostedMcp ? `${hostedMcp}/mcp/http` : "/mcp/http"}
+        </code>
+        <Link
+          href="/agents"
+          className="inline-flex font-medium text-primary hover:underline"
+        >
+          Manage agent keys
+        </Link>
+      </section>
+    );
   }
   if (hostedMcp) {
     return (
       <section>
-        <h2 className="mb-3 text-xl font-semibold">Connect an MCP client</h2>
-        <code className="break-all">{hostedMcp}/mcp/openmemory/http/{user}</code>
+        <h2 className="mb-3 text-base font-semibold">Connect an MCP client</h2>
+        <code className="break-all">
+          {hostedMcp}/mcp/openmemory/http/{user}
+        </code>
         <p className="mt-2 text-sm text-muted-foreground">
-          Use Streamable HTTP and set an Authorization bearer header with your API token.
+          Use Streamable HTTP and set an Authorization bearer header with your
+          API token.
         </p>
       </section>
     );
@@ -100,40 +96,24 @@ export const Install = () => {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold mb-6">Install OpenMemory</h2>
-
-      <div className="hidden">
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(239,108,60,0.3),_rgba(239,108,60,0))] data-[state=active]:border-[#EF6C3C]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(112,128,144,0.3),_rgba(112,128,144,0))] data-[state=active]:border-[#708090]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(45,32,92,0.3),_rgba(45,32,92,0))] data-[state=active]:border-[#2D205C]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(0,176,137,0.3),_rgba(0,176,137,0))] data-[state=active]:border-[#00B089]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(33,135,255,0.3),_rgba(33,135,255,0))] data-[state=active]:border-[#2187FF]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(126,63,242,0.3),_rgba(126,63,242,0))] data-[state=active]:border-[#7E3FF2]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(239,108,60,0.3),_rgba(239,108,60,0))] data-[state=active]:border-[#EF6C3C]"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(107,33,168,0.3),_rgba(107,33,168,0))] data-[state=active]:border-primary"></div>
-        <div className="data-[state=active]:bg-[linear-gradient(to_top,_rgba(255,255,255,0.08),_rgba(255,255,255,0))] data-[state=active]:border-[#708090]"></div>
-      </div>
+      <h2 className="text-base font-semibold mb-6">Install OpenMemory</h2>
 
       <Tabs defaultValue="claude" className="w-full">
-        <TabsList className="bg-transparent border-b border-zinc-800 rounded-none w-full justify-start gap-0 p-0 grid grid-cols-9">
+        <TabsList className="bg-transparent border-b border-border rounded-none w-full justify-start gap-0 p-0 flex overflow-x-auto">
           {allTabs.map(({ key, label, icon }) => (
             <TabsTrigger
               key={key}
               value={key}
-              className={`flex-1 px-0 pb-2 rounded-none ${getColorGradient(
-                key
-              )} data-[state=active]:border-b-2 data-[state=active]:shadow-none text-zinc-400 data-[state=active]:text-white flex items-center justify-center gap-2 text-sm`}
+              className="rounded-none px-3 pb-2 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none data-[state=active]:text-primary gap-2"
             >
               {icon.startsWith("/") ? (
                 <div>
-                  <div className="w-6 h-6 rounded-full bg-zinc-700 flex items-center justify-center overflow-hidden">
+                  <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">
                     <Image src={icon} alt={label} width={40} height={40} />
                   </div>
                 </div>
               ) : (
-                <div className="h-6">
-                  <span className="relative top-1">{icon}</span>
-                </div>
+                <Link2 size={16} />
               )}
               <span>{label}</span>
             </TabsTrigger>
@@ -142,28 +122,30 @@ export const Install = () => {
 
         {/* MCP Tab Content */}
         <TabsContent value="mcp" className="mt-6">
-          <Card className="bg-zinc-900 border-zinc-800">
+          <Card className="bg-white border-border">
             <CardHeader className="py-4">
-              <CardTitle className="text-white text-xl">MCP Link</CardTitle>
+              <CardTitle className="text-foreground text-xl">
+                MCP Link
+              </CardTitle>
             </CardHeader>
-            <hr className="border-zinc-800" />
+            <hr className="border-border" />
             <CardContent className="py-4">
               <div className="relative">
-                <pre className="bg-zinc-800 px-4 py-3 rounded-md overflow-x-auto text-sm">
-                  <code className="text-gray-300">
+                <pre className="bg-slate-50 px-4 py-3 rounded-md overflow-x-auto text-sm">
+                  <code className="text-slate-700">
                     {URL}/mcp/openmemory/sse/{user}
                   </code>
                 </pre>
                 <div>
                   <button
-                    className="absolute top-0 right-0 py-3 px-4 rounded-md hover:bg-zinc-600 bg-zinc-700"
+                    className="absolute top-0 right-0 py-3 px-4 rounded-md hover:bg-slate-200 bg-slate-100"
                     aria-label="Copy to clipboard"
                     onClick={() => handleCopy("mcp", true)}
                   >
                     {copiedTab === "mcp" ? (
-                      <Check className="h-5 w-5 text-green-400" />
+                      <Check className="h-5 w-5 text-green-700" />
                     ) : (
-                      <Copy className="h-5 w-5 text-zinc-400" />
+                      <Copy className="h-5 w-5 text-muted-foreground" />
                     )}
                   </button>
                 </div>
@@ -175,31 +157,31 @@ export const Install = () => {
         {/* Client Tabs Content */}
         {clientTabs.map(({ key }) => (
           <TabsContent key={key} value={key} className="mt-6">
-            <Card className="bg-zinc-900 border-zinc-800">
+            <Card className="bg-white border-border">
               <CardHeader className="py-4">
-                <CardTitle className="text-white text-xl">
+                <CardTitle className="text-foreground text-xl">
                   {key.charAt(0).toUpperCase() + key.slice(1)} Installation
                   Command
                 </CardTitle>
               </CardHeader>
-              <hr className="border-zinc-800" />
+              <hr className="border-border" />
               <CardContent className="py-4">
                 <div className="relative">
-                  <pre className="bg-zinc-800 px-4 py-3 rounded-md overflow-x-auto text-sm">
-                    <code className="text-gray-300">
+                  <pre className="bg-slate-50 px-4 py-3 rounded-md overflow-x-auto text-sm">
+                    <code className="text-slate-700">
                       {`npx @openmemory/install local ${URL}/mcp/${key}/sse/${user} --client ${key}`}
                     </code>
                   </pre>
                   <div>
                     <button
-                      className="absolute top-0 right-0 py-3 px-4 rounded-md hover:bg-zinc-600 bg-zinc-700"
+                      className="absolute top-0 right-0 py-3 px-4 rounded-md hover:bg-slate-200 bg-slate-100"
                       aria-label="Copy to clipboard"
                       onClick={() => handleCopy(key)}
                     >
                       {copiedTab === key ? (
-                        <Check className="h-5 w-5 text-green-400" />
+                        <Check className="h-5 w-5 text-green-700" />
                       ) : (
-                        <Copy className="h-5 w-5 text-zinc-400" />
+                        <Copy className="h-5 w-5 text-muted-foreground" />
                       )}
                     </button>
                   </div>

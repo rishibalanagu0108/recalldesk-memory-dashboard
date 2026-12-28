@@ -196,12 +196,12 @@ export default function FilterComponent() {
     showArchived;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-1">
       <Dialog open={isOpen} onOpenChange={handleDialogChange}>
         <DialogTrigger asChild>
           <Button
             variant="outline"
-            className={`h-9 px-4 border-zinc-700/50 bg-zinc-900 hover:bg-zinc-800 ${
+            className={`h-9 px-3 border-border bg-white hover:bg-slate-50 ${
               hasActiveFilters ? "border-primary" : ""
             }`}
           >
@@ -218,29 +218,29 @@ export default function FilterComponent() {
             )}
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px] bg-zinc-900 border-zinc-800 text-zinc-100">
+        <DialogContent className="sm:max-w-[425px] bg-white border-border text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-zinc-100 flex justify-between items-center">
+            <DialogTitle className="text-foreground flex justify-between items-center">
               <span>Filters</span>
             </DialogTitle>
           </DialogHeader>
           <Tabs defaultValue="apps" className="w-full">
-            <TabsList className="grid grid-cols-3 bg-zinc-800">
+            <TabsList className="grid grid-cols-3 bg-slate-50">
               <TabsTrigger
                 value="apps"
-                className="data-[state=active]:bg-zinc-700"
+                className="data-[state=active]:bg-slate-100"
               >
                 Apps
               </TabsTrigger>
               <TabsTrigger
                 value="categories"
-                className="data-[state=active]:bg-zinc-700"
+                className="data-[state=active]:bg-slate-100"
               >
                 Categories
               </TabsTrigger>
               <TabsTrigger
                 value="archived"
-                className="data-[state=active]:bg-zinc-700"
+                className="data-[state=active]:bg-slate-100"
               >
                 Archived
               </TabsTrigger>
@@ -256,11 +256,11 @@ export default function FilterComponent() {
                     onCheckedChange={(checked) =>
                       toggleAllApps(checked as boolean)
                     }
-                    className="border-zinc-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    className="border-input data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                   />
                   <Label
                     htmlFor="select-all-apps"
-                    className="text-sm font-normal text-zinc-300 cursor-pointer"
+                    className="text-sm font-normal text-slate-700 cursor-pointer"
                   >
                     Select All
                   </Label>
@@ -271,11 +271,11 @@ export default function FilterComponent() {
                       id={`app-${app.id}`}
                       checked={tempSelectedApps.includes(app.id)}
                       onCheckedChange={() => toggleAppFilter(app.id)}
-                      className="border-zinc-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                      className="border-input data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                     />
                     <Label
                       htmlFor={`app-${app.id}`}
-                      className="text-sm font-normal text-zinc-300 cursor-pointer"
+                      className="text-sm font-normal text-slate-700 cursor-pointer"
                     >
                       {app.name}
                     </Label>
@@ -295,11 +295,11 @@ export default function FilterComponent() {
                     onCheckedChange={(checked) =>
                       toggleAllCategories(checked as boolean)
                     }
-                    className="border-zinc-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    className="border-input data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                   />
                   <Label
                     htmlFor="select-all-categories"
-                    className="text-sm font-normal text-zinc-300 cursor-pointer"
+                    className="text-sm font-normal text-slate-700 cursor-pointer"
                   >
                     Select All
                   </Label>
@@ -315,11 +315,11 @@ export default function FilterComponent() {
                       onCheckedChange={() =>
                         toggleCategoryFilter(category.name)
                       }
-                      className="border-zinc-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                      className="border-input data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                     />
                     <Label
                       htmlFor={`category-${category.name}`}
-                      className="text-sm font-normal text-zinc-300 cursor-pointer"
+                      className="text-sm font-normal text-slate-700 cursor-pointer"
                     >
                       {category.name}
                     </Label>
@@ -336,11 +336,11 @@ export default function FilterComponent() {
                     onCheckedChange={(checked) =>
                       setShowArchived(checked as boolean)
                     }
-                    className="border-zinc-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    className="border-input data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                   />
                   <Label
                     htmlFor="show-archived"
-                    className="text-sm font-normal text-zinc-300 cursor-pointer"
+                    className="text-sm font-normal text-slate-700 cursor-pointer"
                   >
                     Show Archived Memories
                   </Label>
@@ -353,7 +353,7 @@ export default function FilterComponent() {
             {hasTempFilters && (
               <Button
                 onClick={handleClearFilters}
-                className="bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
+                className="bg-slate-50 hover:bg-slate-100 text-slate-700"
               >
                 Clear All
               </Button>
@@ -373,20 +373,20 @@ export default function FilterComponent() {
         <DropdownMenuTrigger asChild>
           <Button
             variant="outline"
-            className="h-9 px-4 border-zinc-700/50 bg-zinc-900 hover:bg-zinc-800"
+            className="flex-1 h-9 px-3 border-border bg-white hover:bg-slate-50"
           >
             {filters.sortDirection === "asc" ? (
               <SortAsc className="h-4 w-4" />
             ) : (
               <SortDesc className="h-4 w-4" />
             )}
-            Sort: {columns.find((c) => c.value === filters.sortColumn)?.label}
+            <span className="hidden sm:inline">Sort:</span> {columns.find((c) => c.value === filters.sortColumn)?.label}
             <ChevronDown className="h-4 w-4 ml-2" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56 bg-zinc-900 border-zinc-800 text-zinc-100">
+        <DropdownMenuContent className="w-56 bg-white border-border text-foreground">
           <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-          <DropdownMenuSeparator className="bg-zinc-800" />
+          <DropdownMenuSeparator className="bg-slate-50" />
           <DropdownMenuGroup>
             {columns.map((column) => (
               <DropdownMenuItem

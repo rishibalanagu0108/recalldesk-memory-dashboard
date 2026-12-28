@@ -39,15 +39,15 @@ export function AccessLog({ memoryId }: AccessLogProps) {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-md mx-auto rounded-3xl overflow-hidden bg-[#1c1c1c] text-white p-6">
-        <p className="text-center text-zinc-500">Loading access logs...</p>
+      <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden bg-slate-50 text-foreground p-6">
+        <p className="text-center text-muted-foreground">Loading access logs...</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 text-white pb-1">
-      <div className="px-6 py-4 flex justify-between items-center bg-zinc-800 border-b border-zinc-800">
+    <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden bg-white border border-border text-foreground pb-1">
+      <div className="px-6 py-4 flex justify-between items-center bg-slate-50 border-b border-border">
         <h2 className="font-semibold">Access Log</h2>
         {/* <button className="px-3 py-1 text-sm rounded-lg border border-[#ff5533] text-[#ff5533] flex items-center gap-2 hover:bg-[#ff5533]/10 transition-colors">
           <PauseIcon size={18} />
@@ -57,8 +57,8 @@ export function AccessLog({ memoryId }: AccessLogProps) {
 
       <ScrollArea className="p-6 max-h-[450px]">
         {accessEntries.length === 0 && (
-          <div className="w-full max-w-md mx-auto rounded-3xl overflow-hidden min-h-[110px] flex items-center justify-center text-white p-6">
-            <p className="text-center text-zinc-500">
+          <div className="w-full max-w-md mx-auto rounded-lg overflow-hidden min-h-[110px] flex items-center justify-center text-foreground p-6">
+            <p className="text-center text-muted-foreground">
               No access logs available
             </p>
           </div>
@@ -71,7 +71,7 @@ export function AccessLog({ memoryId }: AccessLogProps) {
 
             return (
               <li key={entry.id} className="relative flex items-start gap-4">
-                <div className="relative z-10 rounded-full overflow-hidden bg-[#2a2a2a] w-8 h-8 flex items-center justify-center flex-shrink-0">
+                <div className="relative z-10 rounded-full overflow-hidden bg-slate-100 w-8 h-8 flex items-center justify-center flex-shrink-0">
                   {appConfig.iconImage ? (
                     <Image
                       src={appConfig.iconImage}
@@ -88,12 +88,12 @@ export function AccessLog({ memoryId }: AccessLogProps) {
                 </div>
 
                 {index < accessEntries.length - 1 && (
-                  <div className="absolute left-4 top-6 bottom-0 w-[1px] h-[calc(100%+1rem)] bg-[#333333] transform -translate-x-1/2"></div>
+                  <div className="absolute left-4 top-6 bottom-0 w-[1px] h-[calc(100%+1rem)] bg-slate-200 transform -translate-x-1/2"></div>
                 )}
 
                 <div className="flex flex-col">
                   <span className="font-medium">{appConfig.name}</span>
-                  <span className="text-zinc-400 text-sm">
+                  <span className="text-muted-foreground text-sm">
                     {new Date(entry.accessed_at + "Z").toLocaleDateString(
                       "en-US",
                       {

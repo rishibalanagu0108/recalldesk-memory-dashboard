@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Copy, KeyRound, Plus, RotateCw, Shield, Trash2 } from "lucide-react";
+import { Copy, KeyRound, Plus, RotateCw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useAccount } from "@/components/account/account-context";
 import { accountRequest } from "@/lib/account-api";
@@ -151,53 +151,50 @@ export default function AgentsPage() {
   if (!personal)
     return (
       <main className="container py-12">
-        <h1 className="text-xl font-semibold">Agent access</h1>
-        <p className="mt-2 text-zinc-400">
+        <h1 className="text-base font-semibold">Agent access</h1>
+        <p className="mt-2 text-muted-foreground">
           Personal agent keys are available with a personal account.
         </p>
-        <Link href="/apps" className="text-violet-400">
+        <Link href="/apps" className="text-primary">
           View connected apps
         </Link>
       </main>
     );
 
   return (
-    <main className="container py-8 space-y-7 max-w-6xl">
+    <main className="container py-7 space-y-5">
       <div>
-        <div className="flex items-center gap-2 text-sm text-violet-400">
-          <Shield size={16} /> Personal workspace
-        </div>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+        <h1 className="text-xl font-semibold tracking-tight">
           Agents & API keys
         </h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <p className="mt-2 text-sm text-muted-foreground">
           Register agents and control what they can do with your memories.
         </p>
       </div>
       {error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-900/60 bg-red-950/40 p-3 text-sm text-red-300"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
         >
           {error}
         </p>
       )}
       {secret && (
         <section
-          className="rounded-xl border border-violet-500/50 bg-violet-950/30 p-5 space-y-3"
+          className="rounded-lg border border-blue-200 bg-blue-50 p-5 space-y-3"
           aria-label="New API key"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">Your new API key</h2>
-            <KeyRound size={18} className="text-violet-400" />
+            <KeyRound size={18} className="text-primary" />
           </div>
-          <p className="text-sm text-zinc-300">
+          <p className="text-sm text-slate-700">
             Copy this secret now. It is shown only once.
           </p>
           <div className="flex flex-wrap gap-2">
             <code
               data-testid="new-api-key"
-              className="min-w-0 flex-1 break-all rounded border border-zinc-700 bg-zinc-950 p-3 text-xs"
+              className="min-w-0 flex-1 break-all rounded border border-border bg-white p-3 text-xs"
             >
               {secret}
             </code>
@@ -230,8 +227,8 @@ export default function AgentsPage() {
         </section>
       )}
       <div className="grid lg:grid-cols-2 gap-5">
-        <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-5 space-y-4">
-          <h2 className="text-lg font-semibold">Register an agent</h2>
+        <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+          <h2 className="text-base font-semibold">Register an agent</h2>
           <form onSubmit={register} className="space-y-3">
             <Label htmlFor="agent-name">Agent name</Label>
             <Input
@@ -246,12 +243,12 @@ export default function AgentsPage() {
               <Plus className="mr-2" size={16} /> Register agent
             </Button>
           </form>
-          <div className="border-t border-zinc-800 pt-4">
+          <div className="border-t border-border pt-4">
             <h3 className="text-sm font-medium mb-3">Registered agents</h3>
             {!ready ? (
-              <p className="text-sm text-zinc-500">Loading agents…</p>
+              <p className="text-sm text-muted-foreground">Loading agents…</p>
             ) : agents.length === 0 ? (
-              <p className="text-sm text-zinc-500">No agents registered yet.</p>
+              <p className="text-sm text-muted-foreground">No agents registered yet.</p>
             ) : (
               <ul className="space-y-2">
                 {agents.map((agent) => (
@@ -264,7 +261,7 @@ export default function AgentsPage() {
                     </Link>
                     <span
                       className={
-                        agent.is_active ? "text-emerald-400" : "text-zinc-500"
+                        agent.is_active ? "text-emerald-700" : "text-muted-foreground"
                       }
                     >
                       {agent.is_active ? "Active" : "Paused"}
@@ -275,14 +272,14 @@ export default function AgentsPage() {
             )}
           </div>
         </section>
-        <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-5 space-y-4">
-          <h2 className="text-lg font-semibold">Issue an API key</h2>
+        <section className="rounded-lg border border-border bg-white p-5 space-y-4">
+          <h2 className="text-base font-semibold">Issue an API key</h2>
           <form onSubmit={issue} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="key-agent">Agent</Label>
               <select
                 id="key-agent"
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm"
                 value={appId}
                 onChange={(e) => setAppId(e.target.value)}
                 required
@@ -321,7 +318,7 @@ export default function AgentsPage() {
                 (scope) => (
                   <label
                     key={scope}
-                    className="flex items-center gap-2 text-sm text-zinc-300"
+                    className="flex items-center gap-2 text-sm text-slate-700"
                   >
                     <input
                       type="checkbox"
@@ -354,16 +351,16 @@ export default function AgentsPage() {
           </form>
         </section>
       </div>
-      <section className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden">
-        <div className="p-5 border-b border-zinc-800">
-          <h2 className="text-lg font-semibold">API keys</h2>
-          <p className="text-sm text-zinc-400">
+      <section className="rounded-lg border border-border bg-white overflow-hidden">
+        <div className="p-5 border-b border-border">
+          <h2 className="text-base font-semibold">API keys</h2>
+          <p className="text-sm text-muted-foreground">
             Manage active and revoked credentials.
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-zinc-400 bg-zinc-900/50">
+            <thead className="text-muted-foreground bg-slate-50">
               <tr>
                 {[
                   "Name / Agent",
@@ -385,21 +382,21 @@ export default function AgentsPage() {
                   key.expires_at && new Date(key.expires_at) <= new Date();
                 const inactive = Boolean(key.revoked_at || expired);
                 return (
-                  <tr key={key.id} className="border-t border-zinc-800">
+                  <tr key={key.id} className="border-t border-border">
                     <td className="px-4 py-3 font-medium">
                       {key.name}
-                      <span className="block text-xs text-zinc-500">
+                      <span className="block text-xs text-muted-foreground">
                         {agents.find((agent) => agent.id === key.app_id)?.name}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {(Object.keys(scopeLabels) as (keyof Permissions)[])
                         .filter((scope) => key[scope])
                         .map((scope) => scopeLabels[scope])
                         .join(", ")}
                     </td>
                     <td
-                      className={`px-4 py-3 ${inactive ? "text-zinc-500" : "text-emerald-400"}`}
+                      className={`px-4 py-3 ${inactive ? "text-muted-foreground" : "text-emerald-700"}`}
                     >
                       {key.revoked_at
                         ? "Revoked"
@@ -407,10 +404,10 @@ export default function AgentsPage() {
                           ? "Expired"
                           : "Active"}
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {formatDate(key.last_used_at)}
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {formatDate(key.expires_at)}
                     </td>
                     <td className="px-4 py-3">
@@ -441,19 +438,19 @@ export default function AgentsPage() {
             </tbody>
           </table>
           {ready && keys.length === 0 && (
-            <p className="py-8 text-center text-zinc-500 text-sm">
+            <p className="py-8 text-center text-muted-foreground text-sm">
               No API keys issued yet.
             </p>
           )}
         </div>
       </section>
-      <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-5 space-y-3">
-        <h2 className="text-lg font-semibold">Connect with MCP</h2>
-        <p className="text-sm text-zinc-400">
+      <section className="rounded-lg border border-border bg-white p-5 space-y-3">
+        <h2 className="text-base font-semibold">Connect with MCP</h2>
+        <p className="text-sm text-muted-foreground">
           Configure your client for Streamable HTTP. Use an issued key in the
           Authorization header.
         </p>
-        <pre className="rounded bg-zinc-900 p-4 text-sm overflow-auto">
+        <pre className="rounded bg-white p-4 text-sm overflow-auto">
           {JSON.stringify(
             {
               url: origin ? `${origin}/mcp/http` : "/mcp/http",

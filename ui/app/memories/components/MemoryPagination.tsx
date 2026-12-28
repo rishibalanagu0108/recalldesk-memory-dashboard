@@ -18,6 +18,7 @@ export function MemoryPagination({
         <Button
           variant="outline"
           size="icon"
+          aria-label="Previous page"
           onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
           disabled={currentPage === 1}
         >
@@ -29,6 +30,7 @@ export function MemoryPagination({
         <Button
           variant="outline"
           size="icon"
+          aria-label="Next page"
           onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
           disabled={currentPage === totalPages}
         >

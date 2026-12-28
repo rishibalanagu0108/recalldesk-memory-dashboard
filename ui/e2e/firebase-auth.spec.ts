@@ -97,6 +97,7 @@ test("personal dashboard signs in two accounts and manages an agent key lifecycl
   await page.getByLabel("Email address").fill("carol@example.test");
   await page.getByLabel("Password", { exact: true }).fill("test-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByText("Connection setup", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "Connect an AI agent" })).toBeVisible({ timeout: 20000 });
   await page.getByRole("banner").getByRole("button", { name: "Create Memory" }).click();
   await page.getByRole("dialog").getByLabel("Memory", { exact: true }).fill("Carol private browser memory");
@@ -127,6 +128,7 @@ test("personal dashboard signs in two accounts and manages an agent key lifecycl
     await bob.getByLabel("Email address").fill("dave@example.test");
     await bob.getByLabel("Password", { exact: true }).fill("test-password");
     await bob.getByRole("button", { name: "Sign in", exact: true }).click();
+    await bob.getByText("Connection setup", { exact: true }).click();
     await expect(bob.getByRole("heading", { name: "Connect an AI agent" })).toBeVisible({ timeout: 20000 });
     await expect(bob.getByText("No memories found")).toBeVisible();
     await expect(bob.getByText("Carol private browser memory", { exact: true })).toHaveCount(0);

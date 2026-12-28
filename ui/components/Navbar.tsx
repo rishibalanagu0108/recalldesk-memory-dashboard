@@ -1,9 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { HiHome, HiMiniRectangleStack } from "react-icons/hi2";
-import { RiApps2AddFill } from "react-icons/ri";
-import { FiRefreshCcw } from "react-icons/fi";
+import { LayoutDashboard, Layers, Blocks, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CreateMemoryDialog } from "@/app/memories/components/CreateMemoryDialog";
@@ -84,84 +82,79 @@ export function Navbar() {
     await Promise.allSettled(fetchers.map((fn) => fn()));
   };
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === href;
-    return pathname.startsWith(href.substring(0, 5));
-  };
-
-  const activeClass = "bg-zinc-800 text-white border-zinc-600";
-  const inactiveClass = "text-zinc-300";
+  const links = [
+    { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/memories", label: "Memories", icon: Layers },
+    { href: "/apps", label: "Apps", icon: Blocks },
+    ...(personal
+      ? [{ href: "/agents", label: "Agent keys", icon: KeyRound }]
+      : []),
+    { href: "/settings", label: "Settings", icon: Settings },
+  ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950/95 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/60">
-      <div className="container flex min-h-14 items-center justify-between gap-3 py-2 flex-wrap">
-        <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.svg" alt="" width={26} height={26} />
-          <span className="text-xl font-medium">RecallDesk</span>
+    <header className="shrink-0 border-b bg-white">
+      <div className="container flex flex-wrap items-center justify-between gap-x-1 md:gap-x-6 lg:gap-x-8">
+        <Link
+          href="/"
+          className="flex h-14 items-center gap-2 font-semibold tracking-tight text-[15px] sm:text-base"
+        >
+          <Image
+            src="/logo.svg"
+            alt=""
+            width={24}
+            height={24}
+            className="rounded-md bg-primary p-1"
+          />
+          RecallDesk
         </Link>
-        <div className="flex items-center gap-2">
-          <Link href="/">
-            <Button
-              variant="outline"
-              size="sm"
-              className={`flex items-center gap-2 border-none ${
-                isActive("/") ? activeClass : inactiveClass
-              }`}
-            >
-              <HiHome />
-              Dashboard
-            </Button>
-          </Link>
-          <Link href="/memories">
-            <Button
-              variant="outline"
-              size="sm"
-              className={`flex items-center gap-2 border-none ${
-                isActive("/memories") ? activeClass : inactiveClass
-              }`}
-            >
-              <HiMiniRectangleStack />
-              Memories
-            </Button>
-          </Link>
-          <Link href="/apps">
-            <Button
-              variant="outline"
-              size="sm"
-              className={`flex items-center gap-2 border-none ${
-                isActive("/apps") ? activeClass : inactiveClass
-              }`}
-            >
-              <RiApps2AddFill />
-              Apps
-            </Button>
-          </Link>
-          {personal && <Link href="/agents"><Button variant="outline" size="sm" className={`flex items-center gap-2 border-none ${isActive("/agents") ? activeClass : inactiveClass}`}><KeyRound size={15} /> Agent keys</Button></Link>}
-          <Link href="/settings">
-            <Button
-              variant="outline"
-              size="sm"
-              className={`flex items-center gap-2 border-none ${
-                isActive("/settings") ? activeClass : inactiveClass
-              }`}
-            >
-              <Settings />
-              Settings
-            </Button>
-          </Link>
-        </div>
-        <div className="flex items-center gap-4">
+        <nav
+          aria-label="Workspace"
+          className="order-last flex w-full justify-between gap-3 md:justify-start md:gap-4 overflow-x-auto md:order-none md:w-auto md:flex-1 lg:gap-6"
+        >
+          {links.map(({ href, label, icon: Icon }) => {
+            const active =
+              pathname === href ||
+              (href === "/memories" && pathname.startsWith("/memory/")) ||
+              (href === "/apps" && pathname.startsWith("/apps/"));
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className="flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-[13px] font-medium text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-primary md:h-16"
+              >
+                <Icon size={15} className="hidden lg:block" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex items-center gap-1 sm:gap-2">
           <Button
             onClick={handleRefresh}
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="border-zinc-700/50 bg-zinc-900 hover:bg-zinc-800"
+            aria-label="Refresh"
+            title="Refresh"
+            className="px-1.5 text-muted-foreground"
           >
-            <FiRefreshCcw className="transition-transform duration-300 group-hover:rotate-180" />
-            Refresh
+            <RefreshCw />
           </Button>
           <CreateMemoryDialog />
-          {personal && <div className="flex items-center gap-2"><span className="hidden xl:block max-w-[165px] truncate text-xs text-zinc-400" title={profile?.email}>{profile?.email}</span><Button variant="ghost" size="sm" onClick={() => void logout()} aria-label="Sign out"><LogOut size={16} /><span className="ml-1">Sign out</span></Button></div>}
+          {personal && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void logout()}
+              aria-label="Sign out"
+              title={profile?.email}
+              className="px-1.5 text-muted-foreground"
+            >
+              <LogOut />
+              <span className="hidden xl:inline">Sign out</span>
+            </Button>
+          )}
         </div>
       </div>
     </header>

@@ -8,7 +8,6 @@ import { firebaseAuth } from "@/lib/firebase-client";
 import { accountRequest, AccountError } from "@/lib/account-api";
 import { setUserId } from "@/store/profileSlice";
 import { Navbar } from "@/components/Navbar";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { AccountContext, type Profile } from "./account-context";
 
 const authPaths = new Set([
@@ -79,12 +78,12 @@ export function AccountShell({
       {isPublic ? (
         <main className="min-h-screen overflow-auto">{children}</main>
       ) : personal && !profile ? (
-        <main className="grid h-screen place-items-center text-zinc-400">
+        <main className="grid h-screen place-items-center text-muted-foreground">
           {failed ? (
             <div className="text-center">
               <p>Could not load your account.</p>
               <button
-                className="mt-3 underline text-white"
+                className="mt-3 underline text-primary"
                 onClick={() => window.location.reload()}
               >
                 Retry
@@ -100,12 +99,12 @@ export function AccountShell({
           {logoutError && (
             <p
               role="alert"
-              className="bg-red-950 px-4 py-2 text-sm text-red-300"
+              className="bg-red-50 px-4 py-2 text-sm text-red-800"
             >
               {logoutError}
             </p>
           )}
-          <ScrollArea className="h-[calc(100vh-64px)]">{children}</ScrollArea>
+          <div className="min-h-0 flex-1 overflow-auto">{children}</div>
         </>
       )}
     </AccountContext.Provider>

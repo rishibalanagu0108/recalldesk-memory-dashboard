@@ -1,0 +1,30 @@
+{
+  "task": "UI-01",
+  "gate": "types",
+  "kind": "command",
+  "attempt": "07e995ca-1489-4536-9061-4f563135c68d",
+  "command": "node ui/node_modules/typescript/bin/tsc --noEmit -p ui",
+  "started_at": "2026-12-28T13:23:18.437Z",
+  "observed_at": "2026-12-28T13:23:27.520Z",
+  "exit_code": 2,
+  "signal": null,
+  "stdout": "ui/components/account/AuthScreen.tsx(250,17): error TS1005: ')' expected.\r\nui/components/account/AuthScreen.tsx(253,16): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?\r\n",
+  "stderr": "",
+  "failure": "source-mutated",
+  "receipt": null,
+  "revision": {
+    "commit": "29d90ab8c9776b18f10bd31a60718ae301b1005f",
+    "dirty": true
+  },
+  "source_hash": "58e29ef7638174279ede1fcba1763201869acaaaad4130fed42f01632c18c0c8",
+  "before_hash": "d20ab9a6c57390147e0b0f62fff7aca3384b217c383aa7753ccfbdf2ba4868e0",
+  "config_hash": "dd6496bcde9bc66e2493c269abb4ca57cb706645905af5f93423b75cbb5c2816",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "283ca85c917c8781ed8cdeec9edbe1c05524ec4b882f09018e381e2f7e9da033"
+}

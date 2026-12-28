@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import {
   createUserWithEmailAndPassword,
@@ -18,11 +19,8 @@ import { Label } from "@/components/ui/label";
 
 type Mode = "sign-in" | "sign-up" | "reset-password" | "verify-email";
 const copy = {
-  "sign-in": ["Welcome back", "Sign in to your personal memory workspace."],
-  "sign-up": [
-    "Create your account",
-    "Give your AI agents a memory of their own.",
-  ],
+  "sign-in": ["Welcome back", "Sign in to RecallDesk with your email."],
+  "sign-up": ["Create your account", "Use an email address you can verify."],
   "reset-password": [
     "Reset your password",
     "Enter your email to receive a password reset link.",
@@ -46,6 +44,7 @@ async function startSession(user: User) {
 export function AuthScreen({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState("");
@@ -162,23 +161,33 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   }
 
   return (
-    <section className="min-h-screen grid place-items-center px-5 py-12 bg-[radial-gradient(ellipse_at_top_left,_rgba(124,58,237,0.18),_transparent_45%)]">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center gap-3">
-          <Image src="/logo.svg" alt="" width={34} height={34} />
-          <span className="text-2xl font-semibold tracking-tight">
+    <section className="min-h-screen grid place-items-center px-6 py-12">
+      <div className="w-full max-w-[360px]">
+        <div className="mb-10 flex items-center gap-2">
+          <Image
+            src="/logo.svg"
+            alt=""
+            width={26}
+            height={26}
+            className="rounded-md bg-primary p-1"
+          />
+          <span className="text-lg font-semibold tracking-tight">
             RecallDesk
           </span>
         </div>
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-7 sm:p-9 shadow-2xl">
+        <div>
           <h1 className="text-2xl font-semibold tracking-tight">
             {copy[mode][0]}
           </h1>
-          <p className="mt-2 mb-7 text-sm text-zinc-400">{copy[mode][1]}</p>
+          <p className="mt-2 mb-7 text-sm text-muted-foreground">
+            {copy[mode][1]}
+          </p>
           {mode === "verify-email" ? (
             <div className="space-y-4">
               {verificationEmail && (
-                <p className="text-sm text-zinc-300">{verificationEmail}</p>
+                <p className="text-sm font-medium break-all">
+                  {verificationEmail}
+                </p>
               )}
               <Button
                 className="w-full"
@@ -213,28 +222,46 @@ export function AuthScreen({ mode }: { mode: Mode }) {
               </div>
               {mode !== "reset-password" && (
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete={
-                      mode === "sign-up" ? "new-password" : "current-password"
-                    }
-                    disabled={!ready}
-                    required
-                    minLength={mode === "sign-up" ? 6 : undefined}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Password</Label>
+                    {mode === "sign-in" && (
+                      <a
+                        href="/reset-password"
+                        className="text-[13px] font-medium text-primary hover:underline"
+                      >
+                        Forgot password?
+                      </a>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={visible ? "text" : "password"}
+                      className="pr-11"
+                      autoComplete={
+                        mode === "sign-up" ? "new-password" : "current-password"
+                      }
+                      disabled={!ready}
+                      required
+                      minLength={mode === "sign-up" ? 6 : undefined}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      aria-label={visible ? "Hide password" : "Show password"}
+                      className="absolute right-0 top-0 grid size-10 place-items-center text-muted-foreground hover:text-foreground"
+                      onClick={() => setVisible(!visible)}
+                    >
+                      {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  {mode === "sign-up" && (
+                    <p className="text-xs text-muted-foreground">
+                      Use at least 6 characters.
+                    </p>
+                  )}
                 </div>
-              )}
-              {mode === "sign-in" && (
-                <a
-                  href="/reset-password"
-                  className="block text-right text-sm text-violet-400 hover:underline"
-                >
-                  Forgot password?
-                </a>
               )}
               <Button
                 className="w-full"
@@ -252,25 +279,31 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             </form>
           )}
           {error && (
-            <p role="alert" className="mt-4 text-sm text-red-400">
+            <p role="alert" className="mt-4 text-sm text-red-700">
               {error}
             </p>
           )}
           {notice && (
-            <p role="status" className="mt-4 text-sm text-emerald-400">
+            <p role="status" className="mt-4 text-sm text-emerald-700">
               {notice}
             </p>
           )}
-          <div className="mt-6 border-t border-zinc-800 pt-5 text-center text-sm text-zinc-400">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             {mode === "sign-in" ? (
               <>
                 New to RecallDesk?{" "}
-                <a href="/sign-up" className="text-violet-400 hover:underline">
+                <a
+                  href="/sign-up"
+                  className="text-primary font-medium hover:underline"
+                >
                   Create account
                 </a>
               </>
             ) : (
-              <a href="/sign-in" className="text-violet-400 hover:underline">
+              <a
+                href="/sign-in"
+                className="text-primary font-medium hover:underline"
+              >
                 Back to sign in
               </a>
             )}

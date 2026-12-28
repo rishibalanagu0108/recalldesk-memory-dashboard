@@ -30,7 +30,7 @@ test("create, search and edit a memory, then inspect apps and settings", async (
   });
 
   await page.goto("/");
-  await expect(page.getByText("Memories Stats")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
   await page.getByRole("banner").getByRole("button", { name: "Create Memory" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Save Memory" }).click();
@@ -39,7 +39,7 @@ test("create, search and edit a memory, then inspect apps and settings", async (
   await page.getByRole("button", { name: "Save Memory" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByText("Browser test: learning FastAPI", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "1 Memories", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 Memory", exact: true })).toBeVisible();
 
   await page.reload();
   await expect(page.getByText("Browser test: learning FastAPI", { exact: true })).toBeVisible();

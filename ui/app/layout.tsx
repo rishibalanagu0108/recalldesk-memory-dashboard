@@ -20,12 +20,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="h-screen font-sans antialiased flex flex-col bg-zinc-950">
+      <body className="h-screen font-sans antialiased flex flex-col bg-background text-sm">
         <Providers>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
-            enableSystem
+            forcedTheme="light"
             disableTransitionOnChange
           >
             <AccountShell personal={firebaseDashboard()}>{children}</AccountShell>

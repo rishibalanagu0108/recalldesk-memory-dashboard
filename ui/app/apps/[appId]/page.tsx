@@ -57,11 +57,11 @@ export default function AppDetailsPage() {
 
   if (!selectedApp.details) {
     return (
-      <div className="flex-1 py-6 text-white">
-        <div className="container flex justify-between">
-          <div className="flex-1 p-4 max-w-4xl animate-fade-slide-down">
+      <div className="flex-1 py-6 text-foreground">
+        <div className="container flex flex-col-reverse lg:flex-row gap-6 justify-between">
+          <div className="flex-1 min-w-0 max-w-4xl animate-fade-slide-down">
             <div className="mb-6">
-              <div className="h-10 w-64 bg-zinc-800 rounded animate-pulse mb-6" />
+              <div className="h-10 w-64 bg-slate-50 rounded animate-pulse mb-6" />
               <div className="space-y-6">
                 {[...Array(3)].map((_, i) => (
                   <MemoryCardSkeleton key={i} />
@@ -69,7 +69,7 @@ export default function AppDetailsPage() {
               </div>
             </div>
           </div>
-          <div className="p-14 animate-fade-slide-down delay-2">
+          <div className="animate-fade-slide-down delay-2">
             <AppDetailCardSkeleton />
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function AppDetailsPage() {
 
     if (memories.items.length === 0) {
       return (
-        <div className="text-zinc-400 text-center py-8">No memories found</div>
+        <div className="text-muted-foreground text-center py-8">No memories found</div>
       );
     }
 
@@ -131,7 +131,7 @@ export default function AppDetailsPage() {
 
     if (memories.error) {
       return (
-        <div className="text-red-400 bg-red-400/10 p-4 rounded-lg">
+        <div className="text-red-700 bg-red-400/10 p-4 rounded-lg">
           Error loading memories: {memories.error}
         </div>
       );
@@ -139,7 +139,7 @@ export default function AppDetailsPage() {
 
     if (memories.items.length === 0) {
       return (
-        <div className="text-zinc-400 text-center py-8">
+        <div className="text-muted-foreground text-center py-8">
           No accessed memories found
         </div>
       );
@@ -165,20 +165,20 @@ export default function AppDetailsPage() {
   };
 
   return (
-    <div className="flex-1 py-6 text-white">
-      <div className="container flex justify-between">
+    <div className="flex-1 py-6 text-foreground">
+      <div className="container flex flex-col-reverse lg:flex-row gap-6 justify-between">
         {/* Main content area */}
-        <div className="flex-1 p-4 max-w-4xl animate-fade-slide-down">
+        <div className="flex-1 min-w-0 max-w-4xl animate-fade-slide-down">
           <Tabs
             defaultValue="created"
             className="mb-6"
             onValueChange={setActiveTab}
           >
-            <TabsList className="bg-transparent border-b border-zinc-800 rounded-none w-full justify-start gap-8 p-0">
+            <TabsList className="bg-transparent border-b border-border rounded-none w-full justify-start gap-8 p-0">
               <TabsTrigger
                 value="created"
                 className={`px-0 pb-2 rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none ${
-                  activeTab === "created" ? "text-white" : "text-zinc-400"
+                  activeTab === "created" ? "text-foreground" : "text-muted-foreground"
                 }`}
               >
                 Created ({selectedApp.memories.created.total})
@@ -186,7 +186,7 @@ export default function AppDetailsPage() {
               <TabsTrigger
                 value="accessed"
                 className={`px-0 pb-2 rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none ${
-                  activeTab === "accessed" ? "text-white" : "text-zinc-400"
+                  activeTab === "accessed" ? "text-foreground" : "text-muted-foreground"
                 }`}
               >
                 Accessed ({selectedApp.memories.accessed.total})
@@ -210,7 +210,7 @@ export default function AppDetailsPage() {
         </div>
 
         {/* Sidebar */}
-        <div className="p-14 animate-fade-slide-down delay-2">
+        <div className="animate-fade-slide-down delay-2">
           <AppDetailCard appId={appId} selectedApp={selectedApp} />
         </div>
       </div>

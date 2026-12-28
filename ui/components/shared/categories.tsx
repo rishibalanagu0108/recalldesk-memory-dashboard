@@ -101,32 +101,32 @@ const getClosestIcon = (label: string): any => {
 const getColor = (label: string): string => {
   const l = label.toLowerCase();
   if (l.includes("health") || l.includes("fitness"))
-    return "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
+    return "text-emerald-700 bg-emerald-500/10 border-emerald-500/20";
   if (l.includes("education") || l.includes("school"))
-    return "text-indigo-400 bg-indigo-500/10 border-indigo-500/20";
+    return "text-indigo-700 bg-indigo-500/10 border-indigo-500/20";
   if (
     l.includes("business") ||
     l.includes("career") ||
     l.includes("work") ||
     l.includes("finance")
   )
-    return "text-amber-400 bg-amber-500/10 border-amber-500/20";
+    return "text-amber-700 bg-amber-500/10 border-amber-500/20";
   if (l.includes("design") || l.includes("art") || l.includes("creative"))
-    return "text-pink-400 bg-pink-500/10 border-pink-500/20";
+    return "text-pink-700 bg-pink-500/10 border-pink-500/20";
   if (l.includes("tech") || l.includes("code") || l.includes("programming"))
-    return "text-purple-400 bg-purple-500/10 border-purple-500/20";
+    return "text-purple-700 bg-purple-500/10 border-purple-500/20";
   if (l.includes("interest") || l.includes("preference"))
-    return "text-rose-400 bg-rose-500/10 border-rose-500/20";
+    return "text-rose-700 bg-rose-500/10 border-rose-500/20";
   if (
     l.includes("travel") ||
     l.includes("trip") ||
     l.includes("location") ||
     l.includes("place")
   )
-    return "text-sky-400 bg-sky-500/10 border-sky-500/20";
+    return "text-sky-700 bg-sky-500/10 border-sky-500/20";
   if (l.includes("personal") || l.includes("life"))
-    return "text-yellow-400 bg-yellow-500/10 border-yellow-500/20";
-  return "text-blue-400 bg-blue-500/10 border-blue-500/20";
+    return "text-yellow-700 bg-yellow-500/10 border-yellow-500/20";
+  return "text-blue-700 bg-blue-500/10 border-blue-500/20";
 };
 
 const Categories = ({
@@ -145,7 +145,7 @@ const Categories = ({
   const baseBadgeStyle =
     "backdrop-blur-sm transition-colors hover:bg-opacity-20";
   const pausedStyle =
-    "text-zinc-500 bg-zinc-800/40 border-zinc-700/40 hover:bg-zinc-800/60";
+    "text-muted-foreground bg-slate-50 border-border hover:bg-slate-50/60";
 
   if (concat) {
     const remainingCount = categories.length - 1;
@@ -176,14 +176,14 @@ const Categories = ({
                 className={
                   isPaused
                     ? pausedStyle
-                    : "text-zinc-400 bg-zinc-500/10 border-zinc-500/20 hover:bg-zinc-500/20"
+                    : "text-muted-foreground bg-slate-300/10 border-zinc-500/20 hover:bg-slate-300/20"
                 }
               >
                 +{remainingCount}
               </Badge>
             </PopoverTrigger>
             <PopoverContent
-              className="w-auto p-2 border bg-[#27272A] border-zinc-700/60 rounded-2xl"
+              className="w-auto p-2 border bg-white border-border rounded-lg"
               onMouseEnter={() => setIsOpen(true)}
               onMouseLeave={() => setIsOpen(false)}
             >

@@ -53,7 +53,7 @@ const UpdateMemory = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[525px] bg-zinc-900 border-zinc-800 z-50">
+      <DialogContent className="sm:max-w-[525px] bg-white border-border z-50">
         <DialogHeader>
           <DialogTitle>Update Memory</DialogTitle>
           <DialogDescription>Edit your existing memory</DialogDescription>
@@ -64,7 +64,7 @@ const UpdateMemory = ({
             <Textarea
               ref={textRef}
               id="memory"
-              className="bg-zinc-950 border-zinc-800 min-h-[150px]"
+              className="bg-white border-border min-h-[150px]"
               defaultValue={memoryContent}
             />
           </div>

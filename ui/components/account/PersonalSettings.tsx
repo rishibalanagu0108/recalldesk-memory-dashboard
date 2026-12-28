@@ -44,14 +44,14 @@ export function PersonalSettings() {
     }
   }
   return (
-    <main className="container max-w-3xl py-8 space-y-5">
+    <main className="container max-w-3xl py-7 space-y-5">
       <div>
-        <h1 className="text-3xl font-semibold">Settings</h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Manage your personal memory preferences.
         </p>
       </div>
-      <section className="rounded-xl border border-zinc-800 p-6 space-y-4">
+      <section className="rounded-lg border p-4 sm:p-6 space-y-4">
         <Label htmlFor="instructions">Custom memory instructions</Label>
         <Textarea
           id="instructions"
@@ -61,7 +61,7 @@ export function PersonalSettings() {
           disabled={busy}
           placeholder="How should your agents remember information?"
         />
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button disabled={busy} onClick={() => void save()}>
             Save settings
           </Button>
@@ -74,7 +74,7 @@ export function PersonalSettings() {
           </Button>
         </div>
         {status && (
-          <p role="status" className="text-sm text-zinc-400">
+          <p role="status" className="text-sm text-muted-foreground">
             {status}
           </p>
         )}
